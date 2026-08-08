@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { PickupsRepository } from './pickups.repository';
 import { createError } from '../../middleware/errorHandler';
+import { createNotification } from '../notifications/notifications.service';
 
 export const ConfirmPickupSchema = z.object({
   orderId: z.string().uuid(),
@@ -39,12 +40,23 @@ export class PickupsService {
     }
 
     try {
-      return await this.repo.confirmPickupTransaction({
+      const result = await this.repo.confirmPickupTransaction({
         orderId: input.orderId,
         adminId,
         sequenceNo: input.sequenceNo,
         checklistItems: input.checklistItems,
       });
+
+      // Notify the customer (outside the DB transaction — notification failure
+      // must not roll back the pickup confirmation).
+      const customerId = result.order.customer.id;
+      const firstProduct = result.order.lines[0]?.variant?.product?.name ?? 'your rental';
+      void createNotification(
+        customerId,
+        `Your rental of "${firstProduct}" has been picked up. Enjoy!`,
+      ).catch(() => { /* non-critical */ });
+
+      return result;
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Pickup confirmation failed';
       throw createError(msg, 400, 'PICKUP_FAILED');

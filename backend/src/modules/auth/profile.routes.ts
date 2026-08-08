@@ -7,6 +7,7 @@ import {
   getAddresses, createAddress, updateAddress, deleteAddress, setDefaultAddress,
   getMyPayments,
 } from './profile.service';
+import notificationsRouter from '../notifications/notifications.routes';
 
 const router = Router();
 router.use(authenticate);
@@ -105,5 +106,8 @@ router.get('/payments', async (req: Request, res: Response, next: NextFunction):
     res.json({ data });
   } catch (e) { next(e); }
 });
+
+// ── Notifications ─────────────────────────────────────────────────────────────
+router.use('/notifications', notificationsRouter);
 
 export default router;

@@ -44,8 +44,9 @@ Rental businesses — equipment hire, furniture rental, event gear — typically
 - **Rental Period Configuration** — Hourly, daily, weekly, and monthly periods with configurable duration
 - **Quotation Workflow** — Create quotations with line items, attach reusable templates (custom header/footer), send to customers, and confirm to convert to a `RentalOrder`
 - **Late Fee Rules** — Per-rule: rate per unit, time unit, grace period, and maximum cap
-- **Pickup Management** — Confirm pickup with a per-order checklist; stock is decremented atomically in a single `$transaction`
-- **Two-Step Return & Settle** — Step 1: log inspection (condition, damage, missing accessories, repair status); Step 2: admin explicitly triggers settlement — late fees calculated, deposit deducted/refunded, invoice updated, all in one atomic `$transaction`
+- **Pickup Management** — Confirm pickup with a per-order checklist and **barcode scanning**; stock is decremented atomically in a single `$transaction`.
+- **Two-Step Return & Settle** — Step 1: log inspection (condition, damage, missing accessories, repair status); Step 2: admin explicitly triggers settlement — late fees calculated, deposit deducted/refunded, invoice updated, all in one atomic `$transaction`.
+- **Repair Tracking Workflow** — Returns flagged with damage enter a dedicated repair tracking pipeline (`PENDING` → `IN_PROGRESS` → `COMPLETED`) with full history logs.
 - **Deposit Audit Trail** — Every deposit action (HELD, DEDUCTED, REFUNDED) logged as a `DepositHistoryEntry`
 - **Live Operations Dashboard** — Active Rentals, Due Today, Upcoming Pickups, Upcoming Returns, Overdue Rentals, Rental Revenue, Deposits Held, Late Fee Collection
 - **Tenant & Lease Management** — View portal user accounts and manage rental orders (read, cancel)
@@ -56,8 +57,9 @@ Rental businesses — equipment hire, furniture rental, event gear — typically
 - **Product Catalog Browsing** — Pricelist-driven pricing displayed per variant
 - **Cart & Checkout** — Select rental period, start date, quantity; choose store pickup or shipping with address capture
 - **Order Tracking** — View full order lifecycle status (CONFIRMED → PICKED_UP → RETURNED / LATE_RETURNED)
-- **Payments & Invoice View** — View rental payment, deposit payment, and generated invoice per order
-- **Profile & Address Management** — Update personal details and manage saved addresses
+- **Payments & Invoice View** — View rental payment, deposit payment, and generated invoice per order.
+- **In-App Notifications** — Receive automated alerts for order status changes (e.g., pickup dispatched, return received, deposit settled).
+- **Profile & Address Management** — Update personal details and manage saved addresses.
 
 ---
 
@@ -298,7 +300,7 @@ These are intentional scope decisions made for a 24-hour hackathon build, not un
 | **No PDF invoice export** | Invoice data is completely modelled and generated at order creation (amounts, tax, status, invoice number). A PDF export layer (e.g., `pdfkit` or `puppeteer`) would consume the existing data without schema changes. |
 | **Single-location stock** | Stock is tracked per `ProductVariant` globally. Multi-branch support would require a `Location` model and a `VariantLocationStock` join — the Prisma schema is structured to accommodate this extension. |
 | **Two roles only (Admin + Portal User)** | Matches the problem statement's scope. A Vendor/Staff role is an additive change to `role.middleware.ts` and `UserRole` enum. |
-| **No smart route optimisation, IoT tracking, barcode scanning, or predictive maintenance** | Treated as explicit stretch goals from the problem statement; not part of the core 24-hour build. |
+| **No smart route optimisation, IoT tracking, or predictive maintenance** | Treated as explicit stretch goals from the problem statement; not part of the core 24-hour build. |
 
 ---
 

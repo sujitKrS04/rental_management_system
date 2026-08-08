@@ -26,6 +26,8 @@ import pickupsRouter from './modules/pickups/pickups.routes';
 import returnsRouter from './modules/returns/returns.routes';
 // Phase 9 — Portal User Account Management
 import profileRouter from './modules/auth/profile.routes';
+// Phase 11 — Repairs Module
+import repairsRouter from './modules/repairs/repairs.routes';
 
 const app = express();
 
@@ -66,6 +68,8 @@ app.use(`${API_PREFIX}/pickups`, pickupsRouter);
 app.use(`${API_PREFIX}/returns`, returnsRouter);
 // Phase 9 — Portal User Account Management
 app.use(`${API_PREFIX}/portal`, profileRouter);
+// Phase 11 — Repairs Module
+app.use(`${API_PREFIX}/repairs`, repairsRouter);
 
 // ── Error Handler (must be last) ───────────────────────────────────────────
 app.use(errorHandler);

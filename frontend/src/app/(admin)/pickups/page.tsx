@@ -22,8 +22,10 @@ import { Input } from '@/components/ui/input';
 import { useApi } from '@/hooks/useApi';
 import {
   pickupsApi,
+  barcodeApi,
   type ScheduledPickupOrder,
 } from '@/lib/adminApi';
+import { BarcodeScanner } from '@/components/domain/BarcodeScanner';
 
 // ── Formatters & Helpers ──────────────────────────────────────────────────────
 
@@ -114,39 +116,68 @@ function ConfirmPickupModalForm({
 
   // Initialize checklist items from order lines + standard checks
   const initialChecklist = useMemo(() => {
-    const items: { description: string; isChecked: boolean }[] = [];
+    const items: { description: string; isChecked: boolean; sku?: string }[] = [];
 
-    // Line-specific items
+    // Line-specific items start unchecked so scanner can verify them
     order.lines.forEach((l) => {
       items.push({
         description: `[${l.variant.sku}] ${l.variant.product.name} (Qty: ${l.quantity}) — Equipment inspected`,
-        isChecked: true,
+        isChecked: false,
+        sku: l.variant.sku,
       });
     });
 
     // Standard operational checklist items
     items.push({
       description: 'Power cables, chargers, and standard accessories included',
-      isChecked: true,
+      isChecked: false,
     });
     items.push({
       description: 'Customer photo ID & pickup authorization verified',
-      isChecked: true,
+      isChecked: false,
     });
     items.push({
       description: 'Rental agreement & return condition guidelines explained to customer',
-      isChecked: true,
+      isChecked: false,
     });
 
     return items;
   }, [order]);
 
-  const [checklist, setChecklist] = useState<{ description: string; isChecked: boolean }[]>(initialChecklist);
+  const [checklist, setChecklist] = useState<{ description: string; isChecked: boolean; sku?: string }[]>(initialChecklist);
+  const [showScanner, setShowScanner] = useState(false);
+  const [scanError, setScanError] = useState('');
 
   function toggleCheck(index: number) {
     setChecklist((prev) =>
       prev.map((item, i) => (i === index ? { ...item, isChecked: !item.isChecked } : item)),
     );
+  }
+
+  async function handleScan(code: string) {
+    setScanError('');
+    try {
+      const res = await barcodeApi.lookup(code);
+      const sku = res.data.sku;
+      
+      setChecklist((prev) => {
+        const next = [...prev];
+        const matchIdx = next.findIndex((item) => item.sku === sku && !item.isChecked);
+        
+        if (matchIdx >= 0) {
+          next[matchIdx] = { ...next[matchIdx], isChecked: true };
+          return next;
+        }
+        
+        // If already checked or not found
+        const alreadyChecked = next.some((item) => item.sku === sku && item.isChecked);
+        if (alreadyChecked) throw new Error(`Item ${sku} already verified.`);
+        throw new Error(`Item ${sku} not part of this order.`);
+      });
+      setShowScanner(false);
+    } catch (e: unknown) {
+      setScanError(e instanceof Error ? e.message : 'Item lookup failed');
+    }
   }
 
   function handleFormSubmit() {
@@ -187,12 +218,32 @@ function ConfirmPickupModalForm({
 
       {/* Checklist items */}
       <div className="space-y-2">
-        <label className="text-xs font-medium uppercase tracking-widest text-muted-foreground flex items-center justify-between">
-          <span>Pickup Verification Checklist</span>
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-medium uppercase tracking-widest text-muted-foreground">
+            Pickup Verification Checklist
+          </label>
           <span className="text-[10px] text-muted-foreground font-mono">
             {checklist.filter((c) => c.isChecked).length} / {checklist.length} verified
           </span>
-        </label>
+        </div>
+
+        {/* Scanner toggle */}
+        {!showScanner ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            className="w-full text-xs"
+            onClick={() => setShowScanner(true)}
+          >
+            Scan to Verify Item
+          </Button>
+        ) : (
+          <div className="surface p-3 space-y-3">
+            <BarcodeScanner onScan={handleScan} onClose={() => setShowScanner(false)} />
+            {scanError && <p className="text-xs text-rust bg-rust/5 border border-rust/20 px-3 py-2">{scanError}</p>}
+          </div>
+        )}
 
         <div className="space-y-1.5 border border-border p-3 bg-card max-h-56 overflow-y-auto">
           {checklist.map((item, idx) => (

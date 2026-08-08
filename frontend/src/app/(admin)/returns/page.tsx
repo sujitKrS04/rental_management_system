@@ -14,11 +14,13 @@ import { Input } from '@/components/ui/input';
 import { useApi } from '@/hooks/useApi';
 import {
   returnsApi,
+  barcodeApi,
   type ReturnableOrder,
   type LateFeeRule,
   type CreateReturnInput,
   type RepairStatus,
 } from '@/lib/adminApi';
+import { BarcodeScanner } from '@/components/domain/BarcodeScanner';
 
 // ── Formatters ────────────────────────────────────────────────────────────────
 
@@ -432,6 +434,33 @@ export default function ReturnsPage() {
   const [inspectionError, setInspectionError] = useState('');
   const [settleError, setSettleError] = useState('');
 
+  // Scanner State
+  const [showScanner, setShowScanner] = useState(false);
+  const [scanError, setScanError] = useState('');
+
+  async function handleScan(code: string) {
+    setScanError('');
+    try {
+      const res = await barcodeApi.lookup(code);
+      const sku = res.data.sku;
+      
+      const orderMatch = (orders ?? []).find((o) => 
+        !o.productReturn && o.lines.some((l) => l.variant.sku === sku)
+      );
+
+      if (!orderMatch) {
+        throw new Error(`No pending return found for item: ${sku}`);
+      }
+
+      setShowScanner(false);
+      setSelectedOrder(orderMatch);
+      setInspectionError('');
+      setInspectionOpen(true);
+    } catch (e: unknown) {
+      setScanError(e instanceof Error ? e.message : 'Item lookup failed');
+    }
+  }
+
   // Derived counts
   const pendingInspection = useMemo(
     () => (orders ?? []).filter((o) => o.status === 'PICKED_UP' && !o.productReturn).length,
@@ -698,6 +727,24 @@ export default function ReturnsPage() {
 
       {error && (
         <div className="surface p-4 text-sm text-rust border-rust/20 bg-rust/5">{error}</div>
+      )}
+
+      {/* Scanner */}
+      {!showScanner ? (
+        <Button
+          id="open-return-scanner"
+          variant="outline"
+          size="sm"
+          className="w-full sm:w-auto"
+          onClick={() => setShowScanner(true)}
+        >
+          Scan Item to Return
+        </Button>
+      ) : (
+        <div className="surface p-4 max-w-md space-y-3">
+          <BarcodeScanner onScan={handleScan} onClose={() => setShowScanner(false)} />
+          {scanError && <p className="text-xs text-rust bg-rust/5 border border-rust/20 px-3 py-2">{scanError}</p>}
+        </div>
       )}
 
       {/* DataTable — Reused Phase 3 Shared Component */}

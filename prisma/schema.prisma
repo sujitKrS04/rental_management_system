@@ -137,9 +137,10 @@ model User {
 
   // Admin side (PDF: "admin will create the quotation" / "confirm the
   // quotations and create the invoice")
-  quotationsCreated Quotation[]   @relation("AdminCreatedQuotations")
-  ordersHandled     RentalOrder[] @relation("AdminHandledOrders")
-  sessions          Session[]
+  quotationsCreated  Quotation[]   @relation("AdminCreatedQuotations")
+  ordersHandled      RentalOrder[] @relation("AdminHandledOrders")
+  sessions           Session[]
+  repairLogsHandled  RepairLog[]
 
   @@index([email])
 }
@@ -559,6 +560,23 @@ model Return {
   repairStatus            RepairStatus @default(NOT_REQUIRED)
   confirmedAt             DateTime?
   createdAt               DateTime     @default(now())
+
+  repairLogs RepairLog[]
+}
+
+// PDF §4 Return: "Repair workflow initiation when required" — audit trail of
+// status changes, mirrors DepositHistoryEntry pattern.
+model RepairLog {
+  id          String       @id @default(uuid())
+  returnId    String
+  return      Return       @relation(fields: [returnId], references: [id], onDelete: Cascade)
+  status      RepairStatus
+  note        String?
+  updatedById String?
+  updatedBy   User?        @relation(fields: [updatedById], references: [id])
+  createdAt   DateTime     @default(now())
+
+  @@index([returnId])
 }
 
 // PDF Return: "Automatic stock updates" — audit trail of stock changes

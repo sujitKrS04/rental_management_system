@@ -260,3 +260,23 @@ export const portalProfileApi = {
     apiRequest<{ data: PortalPayment[] }>('/portal/payments'),
 };
 
+// ── Notifications ──────────────────────────────────────────────────────────
+
+export interface PortalNotification {
+  id: string;
+  userId: string;
+  message: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export const notificationsApi = {
+  list: () =>
+    apiRequest<{ data: { notifications: PortalNotification[]; unread: number } }>('/portal/notifications'),
+
+  markRead: (id: string) =>
+    apiRequest<{ data: { success: boolean } }>(`/portal/notifications/${id}/read`, { method: 'PATCH', body: {} }),
+
+  markAllRead: () =>
+    apiRequest<{ data: { success: boolean } }>('/portal/notifications/read-all', { method: 'PATCH', body: {} }),
+};

@@ -1,12 +1,32 @@
-import { Router } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import { ProductsController } from './products.controller';
 import { authenticate } from '../../middleware/authenticate';
 import { adminOnly } from '../../middleware/role.middleware';
+import { prisma } from '../../lib/prisma';
+import { createError } from '../../middleware/errorHandler';
 
 const controller = new ProductsController();
 export const productsRouter = Router();
 
 productsRouter.use(authenticate, adminOnly);
+
+// Barcode lookup — GET /products/lookup?barcode=<code>
+// Must come before /:id to avoid the param handler swallowing "lookup".
+productsRouter.get('/lookup', async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const barcode = req.query.barcode as string | undefined;
+    if (!barcode?.trim()) throw createError('barcode query param is required', 400, 'VALIDATION_ERROR');
+    const variant = await prisma.productVariant.findUnique({
+      where: { barcode },
+      include: {
+        product: { select: { id: true, name: true } },
+        attributeValues: { include: { attributeValue: { include: { attribute: true } } } },
+      },
+    });
+    if (!variant) throw createError(`No variant found for barcode: ${barcode}`, 404, 'NOT_FOUND');
+    res.json({ data: variant });
+  } catch (e) { next(e); }
+});
 
 // Products
 productsRouter.get('/',          (req, res, next) => controller.getAll(req, res, next));

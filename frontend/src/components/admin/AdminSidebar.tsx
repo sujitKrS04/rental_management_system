@@ -19,6 +19,7 @@ import {
   ClipboardList,
   Truck,
   RotateCcw,
+  Wrench,
 } from 'lucide-react';
 
 type NavItem =
@@ -40,6 +41,7 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Quotations', href: '/quotations', icon: ClipboardList },
   { label: 'Pickups',    href: '/pickups',    icon: Truck },
   { label: 'Returns',    href: '/returns',    icon: RotateCcw },
+  { label: 'Repairs',    href: '/repairs',    icon: Wrench },
   { label: 'Customers',  href: '/customers',  icon: Users },
   { label: 'Invoices',  href: '/invoices',  icon: ReceiptText },
   { label: 'Settings',  href: '/settings',  icon: Settings },

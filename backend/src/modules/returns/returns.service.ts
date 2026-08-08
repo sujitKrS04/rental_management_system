@@ -1,4 +1,5 @@
 import { prisma } from '../../lib/prisma';
+import { createNotification } from '../notifications/notifications.service';
 
 // ── Input Types ───────────────────────────────────────────────────────────────
 
@@ -163,6 +164,12 @@ export async function createReturn(input: CreateReturnInput) {
     },
   });
 
+  // Notify customer that inspection has been received (fire-and-forget)
+  void createNotification(
+    order.customerId,
+    `We\'ve received your return of order ${order.orderNo} and are reviewing it.`,
+  ).catch(() => { /* non-critical */ });
+
   return productReturn;
 }
 
@@ -241,6 +248,14 @@ export async function settleDeposit(input: SettleDepositInput) {
           action: 'REFUNDED',
           amount: heldAmount,
           note: 'Full deposit refunded — on-time return',
+        },
+      });
+
+      // Notify customer — inside transaction so it commits atomically
+      await tx.notification.create({
+        data: {
+          userId: order.customerId,
+          message: `Your security deposit of ₹${heldAmount.toFixed(2)} has been fully refunded. Thank you!`,
         },
       });
 
@@ -329,7 +344,15 @@ export async function settleDeposit(input: SettleDepositInput) {
         },
       });
 
-      // Update Invoice.totalAmount += cappedAmount (do NOT create a new invoice)
+      // Notify customer — inside transaction so it commits atomically
+      await tx.notification.create({
+        data: {
+          userId: order.customerId,
+          message: `A late fee of ₹${cappedAmount.toFixed(2)} was deducted from your deposit. ₹${refundedAmount.toFixed(2)} has been refunded.`,
+        },
+      });
+
+      // Update Invoice.totalAmount += cappedAmount
       updatedInvoice = await tx.invoice.update({
         where: { id: invoice.id },
         data: {

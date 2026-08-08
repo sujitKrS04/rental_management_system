@@ -608,5 +608,64 @@ export const returnsApi = {
     apiRequest<{ data: SettleDepositResult }>(`/returns/${returnId}/settle`, { method: 'POST', body }),
 };
 
+// ── Repairs API ────────────────────────────────────────────────────────────────
+
+
+export interface RepairLog {
+  id: string;
+  returnId: string;
+  status: RepairStatus;
+  note: string | null;
+  createdAt: string;
+  updatedBy: { firstName: string; lastName: string } | null;
+}
+
+export interface RepairableReturn {
+  id: string;
+  orderId: string;
+  repairStatus: RepairStatus;
+  damageReported: boolean;
+  damageDescription: string | null;
+  conditionInspectionNote: string | null;
+  missingAccessoriesNote: string | null;
+  actualReturnDate: string | null;
+  createdAt: string;
+  repairLogs: RepairLog[];
+  order: {
+    orderNo: string;
+    customer: { firstName: string; lastName: string; email: string };
+    lines: { variant: { product: { name: string } } }[];
+  };
+}
+
+export interface UpdateRepairStatusInput {
+  status: 'PENDING' | 'IN_PROGRESS' | 'COMPLETED';
+  note?: string;
+}
+
+export const repairsApi = {
+  list: () =>
+    apiRequest<{ data: RepairableReturn[] }>('/repairs'),
+
+  updateStatus: (returnId: string, body: UpdateRepairStatusInput) =>
+    apiRequest<{ data: RepairableReturn }>(`/repairs/${returnId}/status`, { method: 'PATCH', body }),
+};
+
+// ── Barcode Lookup ─────────────────────────────────────────────────────────────
+
+export interface VariantLookupResult {
+  id: string;
+  sku: string;
+  barcode: string | null;
+  stockQuantity: number;
+  product: { id: string; name: string };
+}
+
+export const barcodeApi = {
+  lookup: (barcode: string) =>
+    apiRequest<{ data: VariantLookupResult }>(`/products/lookup?barcode=${encodeURIComponent(barcode)}`),
+};
+
+
 
 
