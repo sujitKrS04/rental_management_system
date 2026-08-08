@@ -9,6 +9,23 @@ import { propertiesRouter } from './modules/properties/properties.routes';
 import { tenantsRouter } from './modules/tenants/tenants.routes';
 import { leasesRouter } from './modules/leases/leases.routes';
 import { paymentsRouter } from './modules/payments/payments.routes';
+// Phase 3 — Admin Configuration
+import { productsRouter } from './modules/products/products.routes';
+import { pricelistsRouter } from './modules/pricelists/pricelists.routes';
+import { rentalPeriodsRouter } from './modules/rental-periods/rental-periods.routes';
+import { lateFeesRouter } from './modules/late-fees/late-fees.routes';
+import { quotationTemplatesRouter } from './modules/quotation-templates/quotation-templates.routes';
+// Phase 4 — Portal Booking Flow
+import catalogRouter from './modules/catalog/catalog.routes';
+import ordersRouter from './modules/orders/orders.routes';
+// Phase 5 — Admin Quotation Flow
+import quotationsRouter from './modules/quotations/quotations.routes';
+// Phase 6 — Pickup Module
+import pickupsRouter from './modules/pickups/pickups.routes';
+// Phase 7 — Return & Settle Module
+import returnsRouter from './modules/returns/returns.routes';
+// Phase 9 — Portal User Account Management
+import profileRouter from './modules/auth/profile.routes';
 
 const app = express();
 
@@ -32,6 +49,23 @@ app.use(`${API_PREFIX}/properties`, propertiesRouter);
 app.use(`${API_PREFIX}/tenants`, tenantsRouter);
 app.use(`${API_PREFIX}/leases`, leasesRouter);
 app.use(`${API_PREFIX}/payments`, paymentsRouter);
+// Phase 3 — Admin Configuration
+app.use(`${API_PREFIX}/products`, productsRouter);
+app.use(`${API_PREFIX}/pricelists`, pricelistsRouter);
+app.use(`${API_PREFIX}/rental-periods`, rentalPeriodsRouter);
+app.use(`${API_PREFIX}/late-fees`, lateFeesRouter);
+app.use(`${API_PREFIX}/quotation-templates`, quotationTemplatesRouter);
+// Phase 4 — Portal Booking Flow
+app.use(`${API_PREFIX}/catalog`, catalogRouter);
+app.use(`${API_PREFIX}/orders`, ordersRouter);
+// Phase 5 — Admin Quotation Flow
+app.use(`${API_PREFIX}/quotations`, quotationsRouter);
+// Phase 6 — Pickup Module
+app.use(`${API_PREFIX}/pickups`, pickupsRouter);
+// Phase 7 — Return & Settle Module
+app.use(`${API_PREFIX}/returns`, returnsRouter);
+// Phase 9 — Portal User Account Management
+app.use(`${API_PREFIX}/portal`, profileRouter);
 
 // ── Error Handler (must be last) ───────────────────────────────────────────
 app.use(errorHandler);

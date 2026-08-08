@@ -11,7 +11,7 @@ import { authApi, setAccessToken } from '@/lib/api';
  * On failure → clears auth state (middleware will redirect to /login).
  */
 export function AuthHydrator() {
-  const { setAuth, clearAuth, isAuthenticated, user } = useAuthStore();
+  const { setAuth, clearAuth, isAuthenticated: _isAuthenticated, user: _user } = useAuthStore();
   const ran = useRef(false);
 
   useEffect(() => {

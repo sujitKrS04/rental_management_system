@@ -3,11 +3,16 @@
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
-import { LayoutDashboard, CreditCard, LogOut } from 'lucide-react';
+import { LayoutDashboard, CreditCard, LogOut, Package, ClipboardList, User, MapPin } from 'lucide-react';
+import { CartIcon } from './CartIcon';
 
 const NAV = [
-  { label: 'My Dashboard', href: '/my-dashboard', icon: LayoutDashboard },
-  { label: 'My Payments',  href: '/my-payments',  icon: CreditCard },
+  { label: 'Dashboard',  href: '/my-dashboard',  icon: LayoutDashboard },
+  { label: 'Catalog',    href: '/catalog',        icon: Package },
+  { label: 'My Orders',  href: '/my-orders',      icon: ClipboardList },
+  { label: 'Payments',   href: '/my-payments',    icon: CreditCard },
+  { label: 'Addresses',  href: '/my-addresses',   icon: MapPin },
+  { label: 'Profile',    href: '/my-profile',     icon: User },
 ];
 
 export function PortalNav() {
@@ -58,8 +63,9 @@ export function PortalNav() {
         </nav>
       </div>
 
-      {/* User + logout */}
-      <div className="flex items-center gap-3">
+      {/* User + cart + logout */}
+      <div className="flex items-center gap-2">
+        <CartIcon />
         <div className="flex items-center gap-2">
           <div className="w-6 h-6 bg-teal flex items-center justify-center text-paper text-[10px] font-bold">
             {user?.firstName?.[0]}{user?.lastName?.[0]}

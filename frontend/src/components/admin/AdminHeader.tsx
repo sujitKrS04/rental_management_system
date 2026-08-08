@@ -7,7 +7,7 @@ interface AdminHeaderProps {
   title?: string;
 }
 
-export function AdminHeader({ title }: AdminHeaderProps) {
+export function AdminHeader({ title: _title }: AdminHeaderProps) {
   const { user } = useAuth();
 
   return (

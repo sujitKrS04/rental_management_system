@@ -1,29 +1,20 @@
-"use client";
+'use client';
 
 /**
- * Modal — Phase 1 build target.
+ * Modal — shared dialog wrapper used across ALL admin CRUD screens.
  *
- * Thin wrapper around <Dialog> that provides:
- *  - Standardised header + footer layout
- *  - Controlled open state
- *  - Confirm / cancel action props
- *  - Optional loading state on confirm button
+ * Reused for:
+ *   - Create/Edit forms (max-w-2xl, scrollable body)
+ *   - Confirm / delete dialogs (max-w-md)
  *
- * @example
- * <Modal
- *   open={isOpen}
- *   onOpenChange={setIsOpen}
- *   title="Terminate Lease"
- *   description="This action cannot be undone."
- *   onConfirm={handleTerminate}
- *   confirmLabel="Terminate"
- *   confirmVariant="destructive"
- * >
- *   <p>Additional content here.</p>
- * </Modal>
+ * Props:
+ *  - size: 'sm' (confirmations) | 'md' (default) | 'lg' (forms with many fields)
+ *  - onConfirm, confirmLabel, confirmVariant → confirm button
+ *  - isConfirming → shows "Saving…" and disables buttons
+ *  - hideFooter → use when form has its own submit button
  */
 
-import React from "react";
+import React from 'react';
 import {
   Dialog,
   DialogContent,
@@ -31,8 +22,16 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-} from "@/components/ui/dialog";
-import { Button, type ButtonProps } from "@/components/ui/button";
+} from '@/components/ui/dialog';
+import { Button, type ButtonProps } from '@/components/ui/button';
+import { cn } from '@/lib/utils';
+import { Loader2 } from 'lucide-react';
+
+const SIZE_MAP = {
+  sm: 'max-w-md',
+  md: 'max-w-lg',
+  lg: 'max-w-2xl',
+} as const;
 
 export interface ModalProps {
   open: boolean;
@@ -44,9 +43,10 @@ export interface ModalProps {
   onCancel?: () => void;
   confirmLabel?: string;
   cancelLabel?: string;
-  confirmVariant?: ButtonProps["variant"];
+  confirmVariant?: ButtonProps['variant'];
   isConfirming?: boolean;
   hideFooter?: boolean;
+  size?: keyof typeof SIZE_MAP;
 }
 
 export function Modal({
@@ -57,15 +57,16 @@ export function Modal({
   children,
   onConfirm,
   onCancel,
-  confirmLabel = "Confirm",
-  cancelLabel = "Cancel",
-  confirmVariant = "default",
+  confirmLabel = 'Save',
+  cancelLabel = 'Cancel',
+  confirmVariant = 'default',
   isConfirming = false,
   hideFooter = false,
+  size = 'md',
 }: ModalProps) {
   return (
-    <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent>
+    <Dialog open={open} onOpenChange={isConfirming ? undefined : onOpenChange}>
+      <DialogContent className={cn(SIZE_MAP[size])}>
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description && (
@@ -73,7 +74,8 @@ export function Modal({
           )}
         </DialogHeader>
 
-        {children}
+        {/* Scrollable form body */}
+        <div className="max-h-[60vh] overflow-y-auto pr-1">{children}</div>
 
         {!hideFooter && (
           <DialogFooter>
@@ -92,7 +94,10 @@ export function Modal({
                 onClick={onConfirm}
                 disabled={isConfirming}
               >
-                {isConfirming ? "Working…" : confirmLabel}
+                {isConfirming && (
+                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                )}
+                {isConfirming ? 'Saving…' : confirmLabel}
               </Button>
             )}
           </DialogFooter>

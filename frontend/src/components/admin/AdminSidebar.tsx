@@ -11,20 +11,38 @@ import {
   ReceiptText,
   Tag,
   Clock,
+  CalendarDays,
+  FileText,
   Settings,
   LogOut,
   ChevronRight,
+  ClipboardList,
+  Truck,
+  RotateCcw,
 } from 'lucide-react';
 
-const NAV_ITEMS = [
+type NavItem =
+  | { type?: 'link'; label: string; href: string; icon: React.ElementType }
+  | { type: 'divider'; label: string };
+
+const NAV_ITEMS: NavItem[] = [
   { label: 'Dashboard',    href: '/dashboard',    icon: LayoutDashboard },
-  { label: 'Products',     href: '/products',     icon: Package },
-  { label: 'Orders',       href: '/orders',       icon: ShoppingCart },
-  { label: 'Customers',    href: '/customers',    icon: Users },
-  { label: 'Invoices',     href: '/invoices',     icon: ReceiptText },
-  { label: 'Pricelists',   href: '/pricelists',   icon: Tag },
-  { label: 'Late Fee Rules', href: '/late-fees',  icon: Clock },
-  { label: 'Settings',     href: '/settings',     icon: Settings },
+  // ── Catalog Config ──────────────────────────────────────────────────────
+  { type: 'divider', label: 'Catalog' },
+  { label: 'Products',            href: '/products',              icon: Package },
+  { label: 'Pricelists',          href: '/pricelists',            icon: Tag },
+  { label: 'Rental Periods',      href: '/rental-periods',        icon: CalendarDays },
+  { label: 'Late Fee Rules',      href: '/late-fees',             icon: Clock },
+  { label: 'Quotation Templates', href: '/quotation-templates',   icon: FileText },
+  // ── Operations ──────────────────────────────────────────────────────────
+  { type: 'divider', label: 'Operations' },
+  { label: 'Orders',     href: '/orders',     icon: ShoppingCart },
+  { label: 'Quotations', href: '/quotations', icon: ClipboardList },
+  { label: 'Pickups',    href: '/pickups',    icon: Truck },
+  { label: 'Returns',    href: '/returns',    icon: RotateCcw },
+  { label: 'Customers',  href: '/customers',  icon: Users },
+  { label: 'Invoices',  href: '/invoices',  icon: ReceiptText },
+  { label: 'Settings',  href: '/settings',  icon: Settings },
 ];
 
 export function AdminSidebar() {
@@ -56,9 +74,18 @@ export function AdminSidebar() {
         </span>
       </div>
 
-      {/* Nav */}
       <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-0.5">
-        {NAV_ITEMS.map(({ label, href, icon: Icon }) => {
+        {NAV_ITEMS.map((item, idx) => {
+          if (item.type === 'divider') {
+            return (
+              <div key={idx} className="pt-3 pb-1 px-3">
+                <span className="text-[10px] font-mono uppercase tracking-widest text-paper/30">
+                  {item.label}
+                </span>
+              </div>
+            );
+          }
+          const { label, href, icon: Icon } = item as { label: string; href: string; icon: React.ElementType };
           const active = pathname === href || pathname.startsWith(href + '/');
           return (
             <Link

@@ -1,325 +1,476 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import { apiRequest, getAccessToken } from '@/lib/api';
+import { useEffect, useState, useRef } from 'react';
+import { apiRequest } from '@/lib/api';
 import {
-  ShoppingCart, PackageCheck, Clock, AlertTriangle,
-  IndianRupee, Shield, TrendingUp, RefreshCw,
+  PackageCheck, CalendarClock, Truck, RotateCcw,
+  AlertTriangle, IndianRupee, Shield, TrendingUp,
+  RefreshCw, ArrowRight,
 } from 'lucide-react';
+import Link from 'next/link';
 
-// ── Types ──────────────────────────────────────────────────────────────────
+// ── Types ──────────────────────────────────────────────────────────────────────
 
-interface OrderLine {
-  variant: { product: { name: string } };
-}
-interface Customer {
-  firstName: string;
-  lastName: string;
-  email: string;
-}
 interface RecentOrder {
   id: string;
   orderNo: string;
   status: string;
   totalAmount: number;
   createdAt: string;
-  customer: Customer;
-  lines: OrderLine[];
+  customer: { firstName: string; lastName: string; email: string };
+  lines: { variant: { product: { name: string } } }[];
 }
-interface DashboardStats {
-  totalOrders: number;
+
+interface DashboardMetrics {
   activeRentals: number;
-  confirmedPending: number;
-  lateReturns: number;
-  totalRevenue: number;
+  rentalsDueToday: number;
+  upcomingPickups: number;
+  upcomingReturns: number;
+  overdueRentals: number;
+  rentalRevenue: number;
   depositsHeld: number;
-  lateFeeTotal: number;
+  lateFeeCollection: number;
+  totalOrders: number;
   statusCounts: Record<string, number>;
   recentOrders: RecentOrder[];
 }
 
-// ── Helpers ────────────────────────────────────────────────────────────────
+// ── Helpers ────────────────────────────────────────────────────────────────────
 
-function fmt(n: number) {
-  return '₹' + n.toLocaleString('en-IN');
+function fmtCurrency(v: number) {
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency', currency: 'INR', maximumFractionDigits: 0,
+  }).format(v);
+}
+
+function fmtDate(iso: string) {
+  return new Date(iso).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' });
 }
 
 const STATUS_META: Record<string, { label: string; dot: string }> = {
-  DRAFT:         { label: 'Draft',         dot: 'bg-text-muted' },
-  PENDING:       { label: 'Pending',       dot: 'bg-amber' },
   CONFIRMED:     { label: 'Confirmed',     dot: 'bg-teal' },
-  PICKED_UP:     { label: 'Picked Up',     dot: 'bg-teal' },
-  RETURNED:      { label: 'Returned',      dot: 'bg-ink/40' },
+  INVOICED:      { label: 'Invoiced',      dot: 'bg-teal/60' },
+  PICKED_UP:     { label: 'Picked Up',     dot: 'bg-amber' },
+  RETURNED:      { label: 'Returned',      dot: 'bg-ink/30' },
   LATE_RETURNED: { label: 'Late Return',   dot: 'bg-rust' },
-  CANCELLED:     { label: 'Cancelled',     dot: 'bg-rust/60' },
+  CANCELLED:     { label: 'Cancelled',     dot: 'bg-rust/40' },
 };
 
-function StatusBadge({ status }: { status: string }) {
-  const m = STATUS_META[status] ?? { label: status, dot: 'bg-text-muted' };
-  return (
-    <span className="inline-flex items-center gap-1.5 text-xs font-medium text-ink/70">
-      <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${m.dot}`} />
-      {m.label}
-    </span>
-  );
-}
-
-// ── KPI Card ───────────────────────────────────────────────────────────────
-
-interface KpiCardProps {
-  label: string;
-  value: string | number;
-  sub?: string;
-  icon: React.ElementType;
-  accent?: string; // Tailwind bg class for the icon box
-  trend?: string;
-}
-
-function KpiCard({ label, value, sub, icon: Icon, accent = 'bg-ink', trend }: KpiCardProps) {
-  return (
-    <div className="bg-paper border border-ink/8 p-5 flex flex-col gap-4 group hover:border-ink/20 transition-colors">
-      <div className="flex items-start justify-between">
-        <div className={`${accent} p-2`}>
-          <Icon className="w-4 h-4 text-paper" strokeWidth={1.75} />
-        </div>
-        {trend && (
-          <span className="text-[10px] font-mono text-text-muted">{trend}</span>
-        )}
-      </div>
-      <div>
-        <p className="font-display text-2xl font-bold text-ink tracking-tight">{value}</p>
-        <p className="text-xs text-text-muted mt-0.5">{label}</p>
-        {sub && <p className="text-[11px] text-text-muted/70 font-mono mt-1">{sub}</p>}
-      </div>
-    </div>
-  );
-}
-
-// ── Status bar ─────────────────────────────────────────────────────────────
-
-const STATUS_COLORS: Record<string, string> = {
+const STATUS_BAR_COLORS: Record<string, string> = {
   CONFIRMED:     'bg-teal',
+  INVOICED:      'bg-teal/50',
   PICKED_UP:     'bg-amber',
   RETURNED:      'bg-ink/20',
   LATE_RETURNED: 'bg-rust',
   CANCELLED:     'bg-rust/30',
-  PENDING:       'bg-amber/50',
-  DRAFT:         'bg-ink/10',
 };
 
-function OrderStatusBar({ statusCounts, total }: { statusCounts: Record<string, number>; total: number }) {
-  if (total === 0) return null;
+// ── Stagger hook ───────────────────────────────────────────────────────────────
+
+function useStagger(count: number, offsetMs = 100) {
+  const [visible, setVisible] = useState<boolean[]>(Array(count).fill(false));
+  const ran = useRef(false);
+
+  useEffect(() => {
+    if (ran.current) return;
+    ran.current = true;
+    const timers: ReturnType<typeof setTimeout>[] = [];
+    for (let i = 0; i < count; i++) {
+      timers.push(
+        setTimeout(() => {
+          setVisible((prev) => {
+            const next = [...prev];
+            next[i] = true;
+            return next;
+          });
+        }, i * offsetMs),
+      );
+    }
+    return () => timers.forEach(clearTimeout);
+  }, [count, offsetMs]);
+
+  return visible;
+}
+
+// ── Widget Card ────────────────────────────────────────────────────────────────
+
+interface WidgetProps {
+  idx: number;
+  visible: boolean;
+  label: string;
+  value: string | number;
+  sub?: string;
+  icon: React.ElementType;
+  /** Only the Overdue widget gets the rust accent. Everything else is neutral. */
+  isAlert?: boolean;
+  href?: string;
+}
+
+function Widget({ idx, visible, label, value, sub, icon: Icon, isAlert = false, href }: WidgetProps) {
+  const card = (
+    <div
+      className={`
+        surface p-5 flex flex-col gap-4 group
+        transition-all duration-500 ease-out
+        ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
+        ${isAlert ? 'border-rust/30 bg-rust/[0.03]' : 'hover:border-ink/20'}
+        ${href ? 'cursor-pointer' : ''}
+      `}
+      style={{ transitionDelay: `${idx * 100}ms` }}
+    >
+      {/* Icon row */}
+      <div className="flex items-start justify-between">
+        <div className={`w-9 h-9 flex items-center justify-center shrink-0 ${isAlert ? 'bg-rust/10' : 'bg-ink/5'}`}>
+          <Icon
+            className={`w-4 h-4 ${isAlert ? 'text-rust' : 'text-foreground/50'}`}
+            strokeWidth={1.5}
+          />
+        </div>
+        {href && (
+          <ArrowRight className="w-3.5 h-3.5 text-muted-foreground/30 group-hover:text-muted-foreground transition-colors" />
+        )}
+      </div>
+
+      {/* Value */}
+      <div>
+        <p className={`font-mono text-3xl font-bold tabular-nums tracking-tight leading-none
+          ${isAlert ? 'text-rust' : 'text-foreground'}`}>
+          {value}
+        </p>
+        <p className="text-xs text-muted-foreground mt-1.5 font-medium">{label}</p>
+        {sub && (
+          <p className="text-[10px] text-muted-foreground/60 font-mono mt-1">{sub}</p>
+        )}
+      </div>
+    </div>
+  );
+
+  if (href) {
+    return <Link href={href} id={`widget-${label.toLowerCase().replace(/\s+/g, '-')}`}>{card}</Link>;
+  }
+  return card;
+}
+
+// ── Section divider ────────────────────────────────────────────────────────────
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-3 mt-2">
+      {children}
+    </p>
+  );
+}
+
+// ── StatusBar ──────────────────────────────────────────────────────────────────
+
+function StatusBar({ statusCounts, total }: { statusCounts: Record<string, number>; total: number }) {
+  if (total === 0) return <p className="text-xs text-muted-foreground">No orders yet.</p>;
   const entries = Object.entries(statusCounts).filter(([, v]) => v > 0);
   return (
-    <div className="space-y-3">
+    <div className="space-y-2.5">
       {entries.map(([status, count]) => (
         <div key={status} className="flex items-center gap-3">
-          <div className="flex items-center gap-1.5 w-32 shrink-0">
-            <span className={`w-2 h-2 rounded-full shrink-0 ${STATUS_COLORS[status] ?? 'bg-ink/20'}`} />
-            <span className="text-xs text-ink/70">{STATUS_META[status]?.label ?? status}</span>
+          <div className="flex items-center gap-1.5 w-28 shrink-0">
+            <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${STATUS_BAR_COLORS[status] ?? 'bg-ink/20'}`} />
+            <span className="text-[11px] text-muted-foreground truncate">
+              {STATUS_META[status]?.label ?? status}
+            </span>
           </div>
-          <div className="flex-1 h-1.5 bg-ink/5 overflow-hidden">
+          <div className="flex-1 h-1 bg-ink/5 overflow-hidden">
             <div
-              className={`h-full ${STATUS_COLORS[status] ?? 'bg-ink/20'} transition-all`}
+              className={`h-full transition-all duration-700 ${STATUS_BAR_COLORS[status] ?? 'bg-ink/20'}`}
               style={{ width: `${Math.round((count / total) * 100)}%` }}
             />
           </div>
-          <span className="text-xs font-mono text-text-muted w-6 text-right">{count}</span>
+          <span className="text-[11px] font-mono text-muted-foreground w-5 text-right tabular-nums">{count}</span>
         </div>
       ))}
     </div>
   );
 }
 
-// ── Main Page ──────────────────────────────────────────────────────────────
+// ── Recent Orders table ────────────────────────────────────────────────────────
+
+function RecentOrdersTable({ orders }: { orders: RecentOrder[] }) {
+  if (orders.length === 0) {
+    return <p className="text-xs text-muted-foreground px-5 py-4">No orders yet.</p>;
+  }
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full text-sm">
+        <thead>
+          <tr className="bg-ink/[0.03] border-b border-border">
+            {['Order', 'Customer', 'Item', 'Status', 'Amount'].map((h, i) => (
+              <th
+                key={h}
+                className={`py-2.5 text-[10px] font-medium text-muted-foreground uppercase tracking-widest
+                  ${i === 0 ? 'pl-5 pr-3 text-left' : i === 4 ? 'pr-5 pl-3 text-right' : 'px-3 text-left'}
+                  ${i === 2 ? 'hidden md:table-cell' : ''}`}
+              >
+                {h}
+              </th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-border/50">
+          {orders.map((order) => (
+            <tr key={order.id} className="hover:bg-ink/[0.015] transition-colors group">
+              <td className="pl-5 pr-3 py-3">
+                <span className="font-mono text-xs font-semibold text-foreground">{order.orderNo}</span>
+                <p className="text-[10px] text-muted-foreground mt-0.5">{fmtDate(order.createdAt)}</p>
+              </td>
+              <td className="px-3 py-3">
+                <p className="text-xs font-medium text-foreground">
+                  {order.customer.firstName} {order.customer.lastName}
+                </p>
+                <p className="text-[10px] text-muted-foreground truncate max-w-[140px]">{order.customer.email}</p>
+              </td>
+              <td className="px-3 py-3 hidden md:table-cell">
+                <span className="text-xs text-muted-foreground truncate max-w-[130px] block">
+                  {order.lines[0]?.variant?.product?.name ?? '—'}
+                </span>
+              </td>
+              <td className="px-3 py-3">
+                <span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+                  <span className={`w-1.5 h-1.5 rounded-full shrink-0 ${STATUS_META[order.status]?.dot ?? 'bg-ink/20'}`} />
+                  {STATUS_META[order.status]?.label ?? order.status}
+                </span>
+              </td>
+              <td className="pr-5 pl-3 py-3 text-right">
+                <span className="font-mono text-xs font-semibold text-foreground tabular-nums">
+                  {fmtCurrency(Number(order.totalAmount))}
+                </span>
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+// ── Page ───────────────────────────────────────────────────────────────────────
 
 export default function AdminDashboardPage() {
-  const [stats, setStats] = useState<DashboardStats | null>(null);
+  const [metrics, setMetrics] = useState<DashboardMetrics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
 
-  async function load() {
-    setLoading(true);
+  async function load(isRefresh = false) {
+    if (isRefresh) setRefreshing(true); else setLoading(true);
     setError(null);
     try {
-      const res = await apiRequest<{ data: DashboardStats }>('/dashboard/stats');
-      setStats(res.data);
+      const res = await apiRequest<{ data: DashboardMetrics }>('/dashboard/metrics');
+      setMetrics(res.data);
     } catch (e: unknown) {
-      setError(e instanceof Error ? e.message : 'Failed to load stats');
+      setError(e instanceof Error ? e.message : 'Failed to load dashboard metrics.');
     } finally {
       setLoading(false);
+      setRefreshing(false);
     }
   }
 
   useEffect(() => { void load(); }, []);
 
+  // 8 operational widgets + 3 financial widgets = 11 total staggered items
+  const visible = useStagger(11, 100);
+
+  // ── Loading skeleton ─────────────────────────────────────────────────────────
   if (loading) {
     return (
-      <div className="flex items-center justify-center h-64">
-        <div className="flex items-center gap-2 text-text-muted text-sm">
-          <RefreshCw className="w-4 h-4 animate-spin" />
-          Loading dashboard…
+      <div className="space-y-6 max-w-6xl animate-pulse">
+        <div className="h-8 bg-ink/5 w-48" />
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          {Array.from({ length: 8 }).map((_, i) => (
+            <div key={i} className="surface h-32 bg-ink/[0.02]" />
+          ))}
+        </div>
+        <div className="grid grid-cols-3 gap-3">
+          {Array.from({ length: 3 }).map((_, i) => (
+            <div key={i} className="surface h-24 bg-ink/[0.02]" />
+          ))}
         </div>
       </div>
     );
   }
 
-  if (error || !stats) {
+  if (error || !metrics) {
     return (
-      <div className="border border-rust/30 bg-rust/5 p-4 text-sm text-rust">
-        {error ?? 'No data available'}
-        <button onClick={load} className="ml-3 underline text-xs">Retry</button>
+      <div className="surface border-rust/20 bg-rust/5 p-5 text-sm text-rust flex items-center gap-3">
+        <AlertTriangle className="w-4 h-4 shrink-0" />
+        {error ?? 'No data available.'}
+        <button onClick={() => load()} className="ml-auto underline text-xs text-rust/70 hover:text-rust">
+          Retry
+        </button>
       </div>
     );
   }
+
+  // ── Derived ──────────────────────────────────────────────────────────────────
+  const today = new Date().toLocaleDateString('en-IN', {
+    weekday: 'long', year: 'numeric', month: 'long', day: 'numeric',
+  });
 
   return (
     <div id="admin-dashboard" className="space-y-6 max-w-6xl">
-      {/* Page heading */}
-      <div className="flex items-center justify-between">
+
+      {/* ── Header ─────────────────────────────────────────────────────────── */}
+      <div className="flex items-center justify-between gap-4">
         <div>
-          <h1 className="font-display text-xl font-bold text-ink">Dashboard</h1>
-          <p className="text-text-muted text-xs mt-0.5 font-mono">
-            {new Date().toLocaleDateString('en-IN', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' })}
-          </p>
+          <h1 className="font-display text-2xl font-semibold tracking-tight text-foreground">
+            Dashboard
+          </h1>
+          <p className="text-xs text-muted-foreground font-mono mt-0.5">{today}</p>
         </div>
         <button
-          onClick={load}
-          className="flex items-center gap-1.5 text-xs text-text-muted hover:text-ink border border-ink/10 px-3 py-1.5 hover:border-ink/20 transition-colors"
+          id="dashboard-refresh"
+          onClick={() => load(true)}
+          className="flex items-center gap-1.5 text-xs text-muted-foreground hover:text-foreground
+            border border-border px-3 py-1.5 hover:border-ink/20 transition-colors"
         >
-          <RefreshCw className="w-3 h-3" />
+          <RefreshCw className={`w-3 h-3 ${refreshing ? 'animate-spin' : ''}`} />
           Refresh
         </button>
       </div>
 
-      {/* KPI grid */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        <KpiCard
-          label="Total Orders"
-          value={stats.totalOrders}
-          icon={ShoppingCart}
-          accent="bg-ink"
-          sub={`${stats.confirmedPending} confirmed, awaiting pickup`}
-        />
-        <KpiCard
-          label="Active Rentals"
-          value={stats.activeRentals}
-          icon={PackageCheck}
-          accent="bg-teal"
-          sub="Currently picked up"
-        />
-        <KpiCard
-          label="Late Returns"
-          value={stats.lateReturns}
-          icon={AlertTriangle}
-          accent="bg-rust"
-          sub={stats.lateReturns > 0 ? `₹${(stats.lateFeeTotal).toLocaleString('en-IN')} fees charged` : 'None outstanding'}
-        />
-        <KpiCard
-          label="Pending Confirmation"
-          value={stats.confirmedPending}
-          icon={Clock}
-          accent="bg-amber"
-          sub="Awaiting pickup schedule"
-        />
+      {/* ── Operational Metrics (8 widgets, 100ms stagger each) ─────────────── */}
+      <div>
+        <SectionLabel>Operational overview</SectionLabel>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <Widget
+            idx={0} visible={visible[0]}
+            label="Active Rentals"
+            value={metrics.activeRentals}
+            sub="Currently out with customers"
+            icon={PackageCheck}
+            href="/returns"
+          />
+          <Widget
+            idx={1} visible={visible[1]}
+            label="Due Today"
+            value={metrics.rentalsDueToday}
+            sub="Lines ending today"
+            icon={CalendarClock}
+            href="/returns"
+          />
+          <Widget
+            idx={2} visible={visible[2]}
+            label="Upcoming Pickups"
+            value={metrics.upcomingPickups}
+            sub="Scheduled in next 7 days"
+            icon={Truck}
+            href="/pickups"
+          />
+          <Widget
+            idx={3} visible={visible[3]}
+            label="Upcoming Returns"
+            value={metrics.upcomingReturns}
+            sub="Expected in next 7 days"
+            icon={RotateCcw}
+            href="/returns"
+          />
+
+          {/* Overdue — the ONLY rust-accented widget. Intentional signal, not decoration. */}
+          <Widget
+            idx={4} visible={visible[4]}
+            label="Overdue Rentals"
+            value={metrics.overdueRentals}
+            sub={metrics.overdueRentals > 0 ? 'Past due date, not yet returned' : 'None — all on track'}
+            icon={AlertTriangle}
+            isAlert
+            href="/returns"
+          />
+
+          {/* Remaining operational slots — neutral treatment */}
+          <Widget
+            idx={5} visible={visible[5]}
+            label="Total Orders"
+            value={metrics.totalOrders}
+            sub="All time"
+            icon={PackageCheck}
+          />
+          <Widget
+            idx={6} visible={visible[6]}
+            label="Late Returns"
+            value={metrics.statusCounts['LATE_RETURNED'] ?? 0}
+            sub="Settled with late fee"
+            icon={AlertTriangle}
+          />
+          <Widget
+            idx={7} visible={visible[7]}
+            label="Confirmed Pending"
+            value={metrics.statusCounts['CONFIRMED'] ?? 0}
+            sub="Awaiting pickup schedule"
+            icon={CalendarClock}
+          />
+        </div>
       </div>
 
-      {/* Revenue row */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
-        <KpiCard
-          label="Total Revenue"
-          value={fmt(stats.totalRevenue)}
-          icon={IndianRupee}
-          accent="bg-teal"
-          sub="All paid invoices"
-        />
-        <KpiCard
-          label="Deposits Held"
-          value={fmt(stats.depositsHeld)}
-          icon={Shield}
-          accent="bg-ink"
-          sub="Security deposits in HELD state"
-        />
-        <KpiCard
-          label="Late Fee Income"
-          value={fmt(stats.lateFeeTotal)}
-          icon={TrendingUp}
-          accent="bg-rust"
-          sub="From all late returns"
-        />
+      {/* ── Financial Metrics (3 widgets, stagger continues from index 8) ────── */}
+      <div>
+        <SectionLabel>Financial snapshot</SectionLabel>
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <Widget
+            idx={8} visible={visible[8]}
+            label="Revenue from Rentals"
+            value={fmtCurrency(metrics.rentalRevenue)}
+            sub="Rental payments received (PAID)"
+            icon={IndianRupee}
+          />
+          <Widget
+            idx={9} visible={visible[9]}
+            label="Security Deposits Held"
+            value={fmtCurrency(metrics.depositsHeld)}
+            sub="Deposits in HELD state"
+            icon={Shield}
+          />
+          <Widget
+            idx={10} visible={visible[10]}
+            label="Late Fee Collection"
+            value={fmtCurrency(metrics.lateFeeCollection)}
+            sub="Total capped late fees applied"
+            icon={TrendingUp}
+          />
+        </div>
       </div>
 
-      {/* Bottom: recent orders + status breakdown */}
+      {/* ── Bottom panel: Recent Orders + Status breakdown ─────────────────── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-        {/* Recent orders table */}
-        <div className="lg:col-span-2 border border-ink/8 bg-paper">
-          <div className="flex items-center justify-between px-5 py-3.5 border-b border-ink/8">
-            <h2 className="font-display text-sm font-semibold text-ink">Recent Orders</h2>
-            <span className="text-[10px] font-mono text-text-muted">Latest 7</span>
+
+        {/* Recent Orders */}
+        <div className="lg:col-span-2 surface overflow-hidden">
+          <div className="flex items-center justify-between px-5 py-3.5 border-b border-border">
+            <h2 className="font-display text-sm font-semibold text-foreground">Recent Orders</h2>
+            <span className="text-[10px] font-mono text-muted-foreground">Latest 8</span>
           </div>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="bg-ink/[0.03] border-b border-ink/8">
-                  <th className="text-left px-5 py-2.5 text-[11px] font-medium text-text-muted uppercase tracking-wide">Order</th>
-                  <th className="text-left px-3 py-2.5 text-[11px] font-medium text-text-muted uppercase tracking-wide">Customer</th>
-                  <th className="text-left px-3 py-2.5 text-[11px] font-medium text-text-muted uppercase tracking-wide hidden md:table-cell">Item</th>
-                  <th className="text-left px-3 py-2.5 text-[11px] font-medium text-text-muted uppercase tracking-wide">Status</th>
-                  <th className="text-right px-5 py-2.5 text-[11px] font-medium text-text-muted uppercase tracking-wide">Amount</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-ink/5">
-                {stats.recentOrders.map((order) => (
-                  <tr key={order.id} className="hover:bg-ink/[0.02] transition-colors group">
-                    <td className="px-5 py-3">
-                      <span className="font-mono text-xs text-ink font-semibold">{order.orderNo}</span>
-                      <p className="text-[10px] text-text-muted mt-0.5">
-                        {new Date(order.createdAt).toLocaleDateString('en-IN', { day: 'numeric', month: 'short' })}
-                      </p>
-                    </td>
-                    <td className="px-3 py-3">
-                      <p className="text-xs text-ink font-medium">{order.customer.firstName} {order.customer.lastName}</p>
-                      <p className="text-[10px] text-text-muted truncate max-w-[140px]">{order.customer.email}</p>
-                    </td>
-                    <td className="px-3 py-3 hidden md:table-cell">
-                      <span className="text-xs text-ink/70 truncate max-w-[130px] block">
-                        {order.lines[0]?.variant?.product?.name ?? '—'}
-                      </span>
-                    </td>
-                    <td className="px-3 py-3">
-                      <StatusBadge status={order.status} />
-                    </td>
-                    <td className="px-5 py-3 text-right">
-                      <span className="font-mono text-xs text-ink font-semibold">{fmt(order.totalAmount)}</span>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <RecentOrdersTable orders={metrics.recentOrders} />
         </div>
 
-        {/* Order status breakdown */}
-        <div className="border border-ink/8 bg-paper">
-          <div className="px-5 py-3.5 border-b border-ink/8">
-            <h2 className="font-display text-sm font-semibold text-ink">Orders by Status</h2>
-          </div>
-          <div className="px-5 py-5">
-            <OrderStatusBar statusCounts={stats.statusCounts} total={stats.totalOrders} />
+        {/* Right panel */}
+        <div className="surface flex flex-col">
+          {/* Status breakdown */}
+          <div className="px-5 py-4 border-b border-border flex-1">
+            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-3">
+              Orders by Status
+            </p>
+            <StatusBar statusCounts={metrics.statusCounts} total={metrics.totalOrders} />
           </div>
 
-          {/* Deposit snapshot */}
-          <div className="px-5 pb-5 mt-2 border-t border-ink/5 pt-4">
-            <p className="text-[10px] font-mono text-text-muted uppercase tracking-wider mb-3">Deposit Snapshot</p>
-            <div className="space-y-2">
+          {/* Deposit & fee snapshot */}
+          <div className="px-5 py-4">
+            <p className="text-[10px] font-mono text-muted-foreground uppercase tracking-widest mb-3">
+              Financial Breakdown
+            </p>
+            <div className="space-y-2.5">
               {[
-                { label: 'Total Revenue', value: fmt(stats.totalRevenue), color: 'text-teal' },
-                { label: 'Held Deposits', value: fmt(stats.depositsHeld), color: 'text-amber' },
-                { label: 'Late Fees',     value: fmt(stats.lateFeeTotal), color: 'text-rust' },
+                { label: 'Rental Revenue',     value: fmtCurrency(metrics.rentalRevenue),     color: 'text-teal' },
+                { label: 'Deposits Held',       value: fmtCurrency(metrics.depositsHeld),      color: 'text-amber' },
+                { label: 'Late Fee Income',     value: fmtCurrency(metrics.lateFeeCollection), color: 'text-rust' },
               ].map((r) => (
                 <div key={r.label} className="flex items-center justify-between">
-                  <span className="text-xs text-ink/60">{r.label}</span>
-                  <span className={`text-xs font-mono font-semibold ${r.color}`}>{r.value}</span>
+                  <span className="text-xs text-muted-foreground">{r.label}</span>
+                  <span className={`text-xs font-mono font-semibold tabular-nums ${r.color}`}>{r.value}</span>
                 </div>
               ))}
             </div>
