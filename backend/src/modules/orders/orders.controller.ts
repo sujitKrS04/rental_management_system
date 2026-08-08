@@ -31,3 +31,12 @@ export async function getMyOrderById(req: Request, res: Response, next: NextFunc
     next(err);
   }
 }
+
+export async function getAllOrders(req: Request, res: Response, next: NextFunction) {
+  try {
+    const orders = await service.getAllOrders();
+    res.json({ data: orders });
+  } catch (err) {
+    next(err);
+  }
+}

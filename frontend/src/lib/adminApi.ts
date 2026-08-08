@@ -608,6 +608,14 @@ export const returnsApi = {
     apiRequest<{ data: SettleDepositResult }>(`/returns/${returnId}/settle`, { method: 'POST', body }),
 };
 
+// ── Orders API ─────────────────────────────────────────────────────────────────
+
+export const ordersApi = {
+  list: () =>
+    apiRequest<{ data: any[] }>('/orders'),
+  // Add other order admin endpoints here if needed later
+};
+
 // ── Repairs API ────────────────────────────────────────────────────────────────
 
 

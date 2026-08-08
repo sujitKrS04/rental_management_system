@@ -265,4 +265,22 @@ export class OrdersRepository {
       },
     });
   }
+
+  findAllOrders() {
+    return prisma.rentalOrder.findMany({
+      include: {
+        customer: { select: { id: true, firstName: true, lastName: true, email: true } },
+        lines: {
+          include: {
+            variant: { include: { product: { select: { id: true, name: true } } } },
+            rentalPeriod: true,
+          },
+        },
+        securityDeposit: { select: { amountHeld: true, status: true } },
+        invoice: { select: { invoiceNo: true, status: true } },
+        payments: { select: { type: true, amount: true, status: true } },
+      },
+      orderBy: { createdAt: 'desc' },
+    });
+  }
 }

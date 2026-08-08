@@ -80,14 +80,22 @@ export default function MyProfilePage() {
   const pwToastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
+    let mounted = true;
     portalProfileApi.getProfile()
       .then((r) => {
+        if (!mounted) return;
         setProfile(r.data);
         setFirstName(r.data.firstName);
         setLastName(r.data.lastName);
         setProfileImageUrl(r.data.profileImage ?? '');
       })
-      .finally(() => setLoading(false));
+      .catch((err) => {
+        console.error('Failed to load profile:', err);
+      })
+      .finally(() => {
+        if (mounted) setLoading(false);
+      });
+    return () => { mounted = false; };
   }, []);
 
   function showProfileMsg(text: string, type: 'success' | 'error') {

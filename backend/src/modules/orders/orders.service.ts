@@ -243,4 +243,8 @@ export class OrdersService {
     if (!order) throw createError('Order not found', 404, 'NOT_FOUND');
     return order;
   }
+
+  getAllOrders() {
+    return this.repo.findAllOrders();
+  }
 }

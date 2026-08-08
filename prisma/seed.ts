@@ -659,6 +659,55 @@ async function main() {
     withReturn: true, returnDate: o7end, isLate: false,
   });
 
+  // ── 11. BULK ORDERS ──────────────────────────────────────────────────────────
+  console.log('  Generating 25 more random orders...');
+  const customers = [portal1, portal2, portal3];
+  const variantKeys = Object.keys(v) as (keyof typeof v)[];
+  const statuses = [RentalOrderStatus.CONFIRMED, RentalOrderStatus.PICKED_UP, RentalOrderStatus.RETURNED, RentalOrderStatus.LATE_RETURNED, RentalOrderStatus.RETURNED, RentalOrderStatus.RETURNED];
+
+  for (let i = 8; i <= 35; i++) {
+    const customer = customers[i % customers.length];
+    const variantKey = variantKeys[i % variantKeys.length];
+    const variant = v[variantKey];
+    const status = statuses[i % statuses.length];
+    const isLate = status === RentalOrderStatus.LATE_RETURNED;
+    const withPickup = status !== RentalOrderStatus.CONFIRMED;
+    const withReturn = status === RentalOrderStatus.RETURNED || status === RentalOrderStatus.LATE_RETURNED;
+
+    const deliveryMethod = (customer.id === portal1.id || customer.id === portal2.id) && i % 2 === 0
+      ? DeliveryMethod.SHIPPING
+      : DeliveryMethod.STORE_PICKUP;
+    const shippingAddress = deliveryMethod === DeliveryMethod.SHIPPING
+      ? (customer.id === portal1.id ? addr1 : addr2)
+      : undefined;
+
+    const start = new Date(Date.now() - (40 - i) * 86400000); // spread over last 40 days
+    const end = new Date(start.getTime() + 7 * 86400000); // 7 days rental
+    const returnDate = isLate ? new Date(end.getTime() + 2 * 86400000) : end; // 2 days late if late
+
+    await createOrder({
+      orderNo: `ORD-${i.toString().padStart(4, '0')}`,
+      customer,
+      handledBy: admin,
+      status,
+      deliveryMethod,
+      shippingAddress,
+      variantId: variant.id,
+      rentalPeriodId: periodWeekly.id,
+      quantity: 1,
+      unitPrice: 3500, // generic unit price
+      startDate: start,
+      endDate: end,
+      depositType: DepositType.PERCENTAGE,
+      depositValue: 30,
+      withPickup,
+      pickupDate: start,
+      withReturn,
+      returnDate,
+      isLate,
+    });
+  }
+
   // Notifications
   await prisma.notification.createMany({
     data: [
