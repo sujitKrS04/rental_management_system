@@ -28,6 +28,8 @@ import returnsRouter from './modules/returns/returns.routes';
 import profileRouter from './modules/auth/profile.routes';
 // Phase 11 — Repairs Module
 import repairsRouter from './modules/repairs/repairs.routes';
+// Bonus — Predictive Maintenance Suggestions
+import maintenanceRouter from './modules/maintenance/maintenance.routes';
 
 const app = express();
 
@@ -70,6 +72,8 @@ app.use(`${API_PREFIX}/returns`, returnsRouter);
 app.use(`${API_PREFIX}/portal`, profileRouter);
 // Phase 11 — Repairs Module
 app.use(`${API_PREFIX}/repairs`, repairsRouter);
+// Bonus — Predictive Maintenance Suggestions
+app.use(`${API_PREFIX}/maintenance`, maintenanceRouter);
 
 // ── Error Handler (must be last) ───────────────────────────────────────────
 app.use(errorHandler);

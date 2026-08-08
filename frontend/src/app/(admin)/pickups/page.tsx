@@ -12,6 +12,7 @@ import {
   Square,
   ShieldCheck,
   UserCheck,
+  MapPin,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -22,8 +23,10 @@ import { Input } from '@/components/ui/input';
 import { useApi } from '@/hooks/useApi';
 import {
   pickupsApi,
+  pickupsRouteApi,
   barcodeApi,
   type ScheduledPickupOrder,
+  type OptimizeRouteResult,
 } from '@/lib/adminApi';
 import { BarcodeScanner } from '@/components/domain/BarcodeScanner';
 
@@ -312,6 +315,28 @@ export default function PickupsPage() {
   const [confirmSubmitting, setConfirmSubmitting] = useState(false);
   const [confirmError, setConfirmError] = useState('');
 
+  // Route Optimization UI
+  const [optimizeSubmitting, setOptimizeSubmitting] = useState(false);
+  const [optimizeError, setOptimizeError] = useState('');
+  const [routeResult, setRouteResult] = useState<OptimizeRouteResult | null>(null);
+  const [routeModalOpen, setRouteModalOpen] = useState(false);
+
+  const handleOptimizeRoute = async () => {
+    setOptimizeSubmitting(true);
+    setOptimizeError('');
+    try {
+      const res = await pickupsRouteApi.optimizeRoute();
+      setRouteResult(res.data);
+      setRouteModalOpen(true);
+      // Data is updated in DB, refresh the background table
+      refresh();
+    } catch (err: unknown) {
+      setOptimizeError(err instanceof Error ? err.message : 'Failed to optimize route');
+    } finally {
+      setOptimizeSubmitting(false);
+    }
+  };
+
   // Filtering
   const filteredOrders = useMemo(() => {
     if (!scheduledOrders) return [];
@@ -484,6 +509,7 @@ export default function PickupsPage() {
   return (
     <div className="space-y-6">
       {/* Page Header */}
+      {/* Page Header */}
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
@@ -494,10 +520,22 @@ export default function PickupsPage() {
             Manage daily pickup dispatch sequence, execute checklist verifications, and record admin handovers.
           </p>
         </div>
-        <Button id="refresh-pickups" variant="outline" size="sm" onClick={refresh}>
-          <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
-          Refresh
-        </Button>
+        <div className="flex items-center gap-2">
+          {optimizeError && <span className="text-xs text-rust font-medium">{optimizeError}</span>}
+          <Button
+            variant="teal"
+            size="sm"
+            onClick={handleOptimizeRoute}
+            disabled={optimizeSubmitting || loading}
+          >
+            {optimizeSubmitting ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <MapPin className="w-3.5 h-3.5" />}
+            Optimize Route
+          </Button>
+          <Button id="refresh-pickups" variant="outline" size="sm" onClick={refresh}>
+            <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
+            Refresh
+          </Button>
+        </div>
       </div>
 
       {/* Top Stat Cards */}
@@ -586,6 +624,78 @@ export default function PickupsPage() {
             submitting={confirmSubmitting}
             error={confirmError}
           />
+        </Modal>
+      )}
+
+      {/* Route Optimization Result Modal */}
+      {routeResult && (
+        <Modal
+          open={routeModalOpen}
+          onOpenChange={setRouteModalOpen}
+          title="Optimized Dispatch Route"
+          hideFooter
+        >
+          <div className="space-y-4">
+            <div className="surface p-4 border border-teal/20 bg-teal/5">
+              <p className="text-sm font-medium text-foreground">
+                Nearest-neighbor route calculated for {routeResult.route.length} stops.
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Sequence numbers have been automatically updated in the database.
+              </p>
+            </div>
+            
+            <div className="space-y-2">
+              {routeResult.route.map((stop) => (
+                <div key={stop.orderId} className="flex gap-4 p-3 border rounded-sm">
+                  <div className="font-mono font-bold text-teal text-lg w-8 pt-1">
+                    #{stop.position}
+                  </div>
+                  <div className="flex-1">
+                    <div className="flex justify-between items-start">
+                      <p className="font-medium text-sm">{stop.customer.firstName} {stop.customer.lastName}</p>
+                      <Badge variant="outline" className="font-mono">{stop.orderNo}</Badge>
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {stop.address?.line1}, {stop.address?.city}
+                    </p>
+                    <div className="flex items-center gap-3 mt-2 text-[10px] font-mono text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <MapPin className="w-3 h-3 text-teal" />
+                        {stop.distanceFromPrevKm > 0
+                          ? `+${stop.distanceFromPrevKm} km`
+                          : 'Store Origin'}
+                      </span>
+                      <span>•</span>
+                      <span className="truncate max-w-[150px]">{stop.firstProduct}</span>
+                    </div>
+                  </div>
+                </div>
+              ))}
+              
+              {routeResult.route.length === 0 && (
+                <div className="text-center p-6 text-muted-foreground text-sm">
+                  No shipping orders found to optimize.
+                </div>
+              )}
+            </div>
+
+            {routeResult.skipped.length > 0 && (
+              <div className="mt-6 border-t pt-4">
+                <p className="text-xs font-semibold uppercase tracking-wider text-muted-foreground mb-3">
+                  Requires Manual Sequencing ({routeResult.skipped.length})
+                </p>
+                <div className="space-y-2">
+                  {routeResult.skipped.map((s) => (
+                    <div key={s.orderId} className="flex justify-between p-2 surface border rounded text-xs">
+                      <span className="font-mono">{s.orderNo}</span>
+                      <span className="text-rust">{s.reason}</span>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
         </Modal>
       )}
     </div>

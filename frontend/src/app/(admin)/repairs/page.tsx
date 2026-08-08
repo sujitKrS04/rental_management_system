@@ -3,7 +3,7 @@
 import { useState, useMemo, useCallback } from 'react';
 import {
   Wrench, RefreshCw, AlertTriangle, CheckCircle2, Loader2,
-  ClipboardCheck, ChevronRight,
+  ClipboardCheck, ChevronRight, Brain, TrendingUp, ShieldAlert,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -12,10 +12,113 @@ import { Modal } from '@/components/domain/Modal';
 import { useApi } from '@/hooks/useApi';
 import {
   repairsApi,
+  maintenanceApi,
   type RepairableReturn,
   type RepairStatus,
   type UpdateRepairStatusInput,
+  type MaintenanceSuggestion,
 } from '@/lib/adminApi';
+
+// ── Predictive Maintenance Panel ──────────────────────────────────────────────
+
+function MaintenanceSuggestionsPanel() {
+  const { data: suggestions, loading, error } = useApi(
+    () => maintenanceApi.getSuggestions().then((r) => r.data),
+    [],
+  );
+
+  return (
+    <div className="surface p-5 border border-amber/20 bg-amber/5">
+      <div className="flex items-center gap-2 mb-4">
+        <Brain className="w-4 h-4 text-amber" />
+        <h2 className="font-display font-semibold text-sm">Predictive Maintenance Suggestions</h2>
+        <span className="text-[10px] font-mono text-muted-foreground ml-auto">
+          Rule-based risk scoring · 90-day window
+        </span>
+      </div>
+
+      {loading && (
+        <div className="flex items-center gap-2 text-sm text-muted-foreground">
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+          Analysing damage history...
+        </div>
+      )}
+
+      {error && !loading && (
+        <p className="text-sm text-rust flex items-center gap-1.5">
+          <AlertTriangle className="w-3.5 h-3.5" /> {error}
+        </p>
+      )}
+
+      {!loading && !error && suggestions != null && (
+        <>
+          {suggestions.length === 0 ? (
+            <div className="text-center py-6">
+              <CheckCircle2 className="w-8 h-8 text-emerald-500/40 mx-auto mb-2" />
+              <p className="text-sm font-medium text-foreground">No maintenance risks detected</p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Products with ≥30% damage rate in the last 90 days will appear here.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-3">
+              {suggestions.map((s: MaintenanceSuggestion) => (
+                <div
+                  key={s.variantId}
+                  className={`p-3.5 border rounded-sm space-y-2 ${
+                    s.riskLevel === 'HIGH'
+                      ? 'border-rust/30 bg-rust/5'
+                      : 'border-amber/20 bg-amber/5'
+                  }`}
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="text-sm font-medium truncate">{s.productName}</p>
+                      <p className="font-mono text-[10px] text-muted-foreground">{s.sku}</p>
+                    </div>
+                    <Badge
+                      variant={s.riskLevel === 'HIGH' ? 'destructive' : 'warning'}
+                      className="text-[10px] shrink-0"
+                    >
+                      {s.riskLevel}
+                    </Badge>
+                  </div>
+
+                  {/* Damage rate bar */}
+                  <div className="space-y-1">
+                    <div className="flex justify-between text-[10px] text-muted-foreground">
+                      <span className="flex items-center gap-1">
+                        <TrendingUp className="w-3 h-3" /> Damage rate
+                      </span>
+                      <span className={`font-mono font-bold ${
+                        s.riskLevel === 'HIGH' ? 'text-rust' : 'text-amber'
+                      }`}>{s.damageRatePct}</span>
+                    </div>
+                    <div className="h-1.5 bg-border rounded-full overflow-hidden">
+                      <div
+                        className={`h-full rounded-full transition-all ${
+                          s.riskLevel === 'HIGH' ? 'bg-rust' : 'bg-amber'
+                        }`}
+                        style={{ width: `${Math.min(s.damageRate * 100, 100)}%` }}
+                      />
+                    </div>
+                  </div>
+
+                  <div className="flex items-center gap-3 text-[10px] text-muted-foreground font-mono">
+                    <span><ShieldAlert className="w-3 h-3 inline mr-0.5" />{s.damagedCount} damaged</span>
+                    <span>/ {s.totalReturns} returns</span>
+                  </div>
+
+                  <p className="text-[11px] text-foreground leading-snug">{s.recommendation}</p>
+                </div>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+    </div>
+  );
+}
 
 // ── Types & Helpers ────────────────────────────────────────────────────────────
 
@@ -277,6 +380,9 @@ export default function RepairsPage() {
 
   return (
     <div className="space-y-6">
+      {/* Predictive Maintenance Panel — always at top */}
+      <MaintenanceSuggestionsPanel />
+
       {/* Header */}
       <div className="flex items-center justify-between gap-4">
         <div>

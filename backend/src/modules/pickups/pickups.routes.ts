@@ -6,6 +6,7 @@ import {
   getPickupByOrderId,
   confirmPickup,
   updateSequence,
+  optimizeRoute,
 } from './pickups.controller';
 
 const router = Router();
@@ -15,6 +16,7 @@ router.use(authenticate, adminOnly);
 
 router.get('/', listPickups);
 router.post('/confirm', confirmPickup);
+router.post('/optimize-route', optimizeRoute);   // before /:orderId
 router.get('/:orderId', getPickupByOrderId);
 router.patch('/:id/sequence', updateSequence);
 

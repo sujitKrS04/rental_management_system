@@ -5,7 +5,6 @@ import { ClipboardList } from 'lucide-react';
 import { OrderCard } from '@/components/portal/OrderCard';
 import { useApi } from '@/hooks/useApi';
 import { ordersApi } from '@/lib/portalApi';
-import { Button } from '@/components/ui/button';
 import { EmptyState } from '@/components/ui/EmptyState';
 
 export default function MyOrdersPage() {

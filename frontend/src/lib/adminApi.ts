@@ -666,6 +666,64 @@ export const barcodeApi = {
     apiRequest<{ data: VariantLookupResult }>(`/products/lookup?barcode=${encodeURIComponent(barcode)}`),
 };
 
+// ── Bonus: Route Optimization ─────────────────────────────────────────────────
 
+export interface RouteStop {
+  position: number;
+  orderId: string;
+  orderNo: string;
+  customer: { id: string; firstName: string; lastName: string };
+  address: {
+    line1: string;
+    city: string;
+    state: string;
+    postalCode: string;
+    latitude: number | null;
+    longitude: number | null;
+  } | null;
+  firstProduct: string;
+  lat: number;
+  lng: number;
+  distanceFromPrevKm: number;
+  pickupId: string | undefined;
+}
 
+export interface SkippedStop {
+  orderId: string;
+  orderNo: string;
+  needsManualSequencing: true;
+  reason: string;
+}
 
+export interface OptimizeRouteResult {
+  route: RouteStop[];
+  skipped: SkippedStop[];
+  totalOrders: number;
+}
+
+export const pickupsRouteApi = {
+  optimizeRoute: (date?: string) =>
+    apiRequest<{ data: OptimizeRouteResult }>('/pickups/optimize-route', {
+      method: 'POST',
+      body: date ? { date } : {},
+    }),
+};
+
+// ── Bonus: Predictive Maintenance ─────────────────────────────────────────────
+
+export interface MaintenanceSuggestion {
+  variantId: string;
+  sku: string;
+  productName: string;
+  damageRate: number;
+  damageRatePct: string;
+  damagedCount: number;
+  totalReturns: number;
+  riskLevel: 'HIGH' | 'MEDIUM';
+  recommendation: string;
+}
+
+export const maintenanceApi = {
+  getSuggestions: () =>
+    apiRequest<{ data: MaintenanceSuggestion[] }>('/maintenance/suggestions'),
+};

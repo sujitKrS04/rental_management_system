@@ -47,3 +47,13 @@ export async function updateSequence(req: Request, res: Response, next: NextFunc
     next(e);
   }
 }
+
+export async function optimizeRoute(req: Request, res: Response, next: NextFunction) {
+  try {
+    const date = typeof req.body.date === 'string' ? req.body.date : undefined;
+    const result = await service.optimizeRoute(date);
+    res.json({ data: result });
+  } catch (e) {
+    next(e);
+  }
+}

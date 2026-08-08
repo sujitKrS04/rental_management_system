@@ -195,4 +195,50 @@ export class PickupsRepository {
       data: { sequenceNo },
     });
   }
+
+  /**
+   * Fetch all SHIPPING orders with a Pickup scheduled on the given date
+   * that also have a shippingAddress with non-null lat/lng.
+   */
+  async findShippingPickupsForDate(dateStart: Date, dateEnd: Date) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const rentalOrderAny = prisma.rentalOrder as any;
+    return rentalOrderAny.findMany({
+      where: {
+        deliveryMethod: 'SHIPPING',
+        status: { in: ['CONFIRMED', 'INVOICED'] },
+        shippingAddress: {
+          latitude: { not: null },
+          longitude: { not: null },
+        },
+        pickup: {
+          scheduledDate: { gte: dateStart, lte: dateEnd },
+        },
+      },
+      include: {
+        customer: { select: { id: true, firstName: true, lastName: true } },
+        shippingAddress: true,
+        pickup: true,
+        lines: {
+          take: 1,
+          include: { variant: { include: { product: { select: { name: true } } } } },
+        },
+      },
+    }) as Promise<Array<{
+      id: string; orderNo: string; deliveryMethod: string; status: string;
+      customer: { id: string; firstName: string; lastName: string };
+      shippingAddress: { id: string; line1: string; city: string; state: string; postalCode: string; country: string; latitude: number | null; longitude: number | null } | null;
+      pickup: { id: string; sequenceNo: number | null; scheduledDate: Date } | null;
+      lines: Array<{ variant: { product: { name: string } } }>;
+    }>>;
+  }
+
+  /** Bulk-update sequenceNo for a list of pickups in one $transaction. */
+  async bulkUpdateSequence(updates: { pickupId: string; sequenceNo: number }[]) {
+    return prisma.$transaction(
+      updates.map(({ pickupId, sequenceNo }) =>
+        prisma.pickup.update({ where: { id: pickupId }, data: { sequenceNo } }),
+      ),
+    );
+  }
 }

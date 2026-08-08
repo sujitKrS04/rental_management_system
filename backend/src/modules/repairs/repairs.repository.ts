@@ -42,7 +42,8 @@ export class RepairsRepository {
         include: RETURN_WITH_CONTEXT,
       });
 
-      await tx.repairLog.create({
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      await (tx as any).repairLog.create({
         data: { returnId, status, note: note ?? null, updatedById: adminId },
       });
 

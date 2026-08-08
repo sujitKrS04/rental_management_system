@@ -10,6 +10,11 @@ const envSchema = z.object({
   JWT_ACCESS_EXPIRES_IN: z.string().default('15m'),
   JWT_REFRESH_EXPIRES_IN: z.string().default('7d'),
   CORS_ORIGIN: z.string().url().default('http://localhost:3000'),
+  // Route optimization — the store's physical dispatch origin
+  STORE_LATITUDE:  z.coerce.number().default(12.9716),  // Bengaluru, fallback
+  STORE_LONGITUDE: z.coerce.number().default(77.5946),
+  // Optional: LLM maintenance narrative (Layer 2 — app runs fine without it)
+  ANTHROPIC_API_KEY: z.string().optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

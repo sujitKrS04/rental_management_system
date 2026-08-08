@@ -1,5 +1,6 @@
 import { prisma } from '../../lib/prisma';
 import bcrypt from 'bcryptjs';
+import { geocodeAddress } from '../../lib/geocoding';
 
 // ── Profile ───────────────────────────────────────────────────────────────────
 
@@ -74,9 +75,20 @@ export async function createAddress(userId: string, input: AddressInput) {
       data: { isDefault: false },
     });
   }
-  return prisma.address.create({
+  const address = await prisma.address.create({
     data: { userId, ...input, isDefault: input.isDefault ?? false },
   });
+  // Geocode asynchronously — failure must never block address creation
+  // eslint-disable-next-line @typescript-eslint/no-explicit-any
+  const addressAny = prisma.address as any;
+  geocodeAddress(address).then((coords) => {
+    if (!coords) return;
+    addressAny.update({
+      where: { id: address.id },
+      data: { latitude: coords.lat, longitude: coords.lng },
+    }).catch(() => { /* non-critical */ });
+  }).catch(() => { /* non-critical */ });
+  return address;
 }
 
 export async function updateAddress(
@@ -85,7 +97,7 @@ export async function updateAddress(
   input: Partial<AddressInput>,
 ) {
   // Verify ownership
-  await prisma.address.findFirstOrThrow({ where: { id: addressId, userId } });
+  const existing = await prisma.address.findFirstOrThrow({ where: { id: addressId, userId } });
 
   if (input.isDefault) {
     await prisma.address.updateMany({
@@ -93,7 +105,22 @@ export async function updateAddress(
       data: { isDefault: false },
     });
   }
-  return prisma.address.update({ where: { id: addressId }, data: input });
+  const updated = await prisma.address.update({ where: { id: addressId }, data: input });
+  // Re-geocode if address fields changed
+  const addrChanged = input.line1 || input.city || input.state || input.postalCode || input.country;
+  if (addrChanged) {
+    const merged = { ...existing, ...input } as typeof existing;
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const addressAny = prisma.address as any;
+    geocodeAddress(merged).then((coords) => {
+      if (!coords) return;
+      addressAny.update({
+        where: { id: addressId },
+        data: { latitude: coords.lat, longitude: coords.lng },
+      }).catch(() => { /* non-critical */ });
+    }).catch(() => { /* non-critical */ });
+  }
+  return updated;
 }
 
 export async function deleteAddress(userId: string, addressId: string) {

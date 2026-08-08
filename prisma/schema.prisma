@@ -158,6 +158,9 @@ model Address {
   country    String
   phone      String
   isDefault  Boolean  @default(false)
+  // Route optimization — populated async after address creation via Nominatim geocoding
+  latitude   Float?
+  longitude  Float?
   createdAt  DateTime @default(now())
 
   rentalOrders RentalOrder[]
