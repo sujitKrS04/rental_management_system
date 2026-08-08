@@ -47,6 +47,8 @@ Rental businesses — equipment hire, furniture rental, event gear — typically
 - **Pickup Management** — Confirm pickup with a per-order checklist and **barcode scanning**; stock is decremented atomically in a single `$transaction`.
 - **Two-Step Return & Settle** — Step 1: log inspection (condition, damage, missing accessories, repair status); Step 2: admin explicitly triggers settlement — late fees calculated, deposit deducted/refunded, invoice updated, all in one atomic `$transaction`.
 - **Repair Tracking Workflow** — Returns flagged with damage enter a dedicated repair tracking pipeline (`PENDING` → `IN_PROGRESS` → `COMPLETED`) with full history logs.
+- **Predictive Maintenance** — Layer 1 (rule-based damage-rate scoring) runs automatically; Layer 2 (OpenAI-powered narrative recommendations) runs only if `OPENAI_API_KEY` is configured.
+- **Route Optimisation** — Store location defined via `STORE_LATITUDE` and `STORE_LONGITUDE` for intelligent dispatch routing.
 - **Deposit Audit Trail** — Every deposit action (HELD, DEDUCTED, REFUNDED) logged as a `DepositHistoryEntry`
 - **Live Operations Dashboard** — Active Rentals, Due Today, Upcoming Pickups, Upcoming Returns, Overdue Rentals, Rental Revenue, Deposits Held, Late Fee Collection
 - **Tenant & Lease Management** — View portal user accounts and manage rental orders (read, cancel)
@@ -215,8 +217,18 @@ DATABASE_URL="postgresql://postgres:password@localhost:5432/rental_management_db
 PORT=3001
 NODE_ENV=development
 JWT_SECRET=your-super-secret-jwt-key-change-in-production
-JWT_EXPIRES_IN=7d
+JWT_REFRESH_SECRET=your-super-secret-refresh-key-change-in-production
+JWT_ACCESS_EXPIRES_IN=15m
+JWT_REFRESH_EXPIRES_IN=7d
 CORS_ORIGIN=http://localhost:3000
+
+# Store Location (for Route Optimization fallback)
+STORE_LATITUDE=12.9716
+STORE_LONGITUDE=77.5946
+
+# Optional: Layer 2 Maintenance Narrative
+# OPENAI_API_KEY=sk-your-openai-api-key
+# OPENAI_MODEL=gpt-4o-mini
 
 # Frontend (prefix with NEXT_PUBLIC_ for client-side exposure)
 NEXT_PUBLIC_API_URL=http://localhost:3001/api
@@ -300,7 +312,7 @@ These are intentional scope decisions made for a 24-hour hackathon build, not un
 | **No PDF invoice export** | Invoice data is completely modelled and generated at order creation (amounts, tax, status, invoice number). A PDF export layer (e.g., `pdfkit` or `puppeteer`) would consume the existing data without schema changes. |
 | **Single-location stock** | Stock is tracked per `ProductVariant` globally. Multi-branch support would require a `Location` model and a `VariantLocationStock` join — the Prisma schema is structured to accommodate this extension. |
 | **Two roles only (Admin + Portal User)** | Matches the problem statement's scope. A Vendor/Staff role is an additive change to `role.middleware.ts` and `UserRole` enum. |
-| **No smart route optimisation, IoT tracking, or predictive maintenance** | Treated as explicit stretch goals from the problem statement; not part of the core 24-hour build. |
+| **No IoT tracking** | Treated as an explicit stretch goal from the problem statement; not part of the core 24-hour build. |
 
 ---
 

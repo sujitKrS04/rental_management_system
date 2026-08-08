@@ -14,7 +14,8 @@ const envSchema = z.object({
   STORE_LATITUDE:  z.coerce.number().default(12.9716),  // Bengaluru, fallback
   STORE_LONGITUDE: z.coerce.number().default(77.5946),
   // Optional: LLM maintenance narrative (Layer 2 — app runs fine without it)
-  ANTHROPIC_API_KEY: z.string().optional(),
+  OPENAI_API_KEY: z.string().optional(),
+  OPENAI_MODEL: z.string().default('gpt-4o-mini'),
 });
 
 const parsed = envSchema.safeParse(process.env);

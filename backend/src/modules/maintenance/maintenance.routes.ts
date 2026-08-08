@@ -14,7 +14,7 @@ router.use(authenticate, adminOnly);
  *
  * Implements Bonus Idea: "Predictive Maintenance Suggestions"
  * Algorithm: rule-based risk scoring (deterministic, no external dependency).
- * Optional Layer 2: Anthropic Claude narrative if ANTHROPIC_API_KEY is set.
+ * Optional Layer 2: OpenAI narrative if OPENAI_API_KEY is set.
  */
 router.get('/suggestions', async (_req: Request, res: Response, next: NextFunction) => {
   try {

@@ -117,7 +117,7 @@ export async function getMaintenanceSuggestions(): Promise<MaintenanceSuggestion
   });
 
   // Optional Layer 2: LLM narrative for top-5 high-risk items
-  if (env.ANTHROPIC_API_KEY && flagged.length > 0) {
+  if (env.OPENAI_API_KEY && flagged.length > 0) {
     await enrichWithLLMNarrative(flagged.slice(0, 5));
   }
 
@@ -143,23 +143,23 @@ function buildRecommendation(
 }
 
 /**
- * Optional Layer 2 — LLM narrative via Anthropic Claude.
+ * Optional Layer 2 — LLM narrative via OpenAI.
  * Mutates the passed suggestions in-place.
  * On any failure (no key, network, rate limit) — falls back silently; template strings remain.
  */
 async function enrichWithLLMNarrative(suggestions: MaintenanceSuggestion[]): Promise<void> {
   try {
-    // Dynamic import — only executed if ANTHROPIC_API_KEY is set
+    // Dynamic import — only executed if OPENAI_API_KEY is set
     // eslint-disable-next-line @typescript-eslint/no-require-imports
-    const Anthropic = require('@anthropic-ai/sdk');
-    const client = new Anthropic.default({ apiKey: env.ANTHROPIC_API_KEY });
+    const OpenAI = require('openai');
+    const client = new OpenAI.default({ apiKey: env.OPENAI_API_KEY });
 
     const statsText = suggestions
       .map((s) => `${s.productName} (SKU: ${s.sku}): ${s.damagedCount} damage reports / ${s.totalReturns} returns = ${s.damageRatePct} damage rate`)
       .join('\n');
 
-    const message = await client.messages.create({
-      model: 'claude-3-haiku-20240307',
+    const completion = await client.chat.completions.create({
+      model: env.OPENAI_MODEL,
       max_tokens: 400,
       messages: [{
         role: 'user',
@@ -167,7 +167,7 @@ async function enrichWithLLMNarrative(suggestions: MaintenanceSuggestion[]): Pro
       }],
     });
 
-    const text = (message.content[0] as { text: string }).text;
+    const text = completion.choices[0]?.message?.content || '';
     const lines = text.split('\n').filter((l: string) => l.trim());
 
     for (const line of lines) {
