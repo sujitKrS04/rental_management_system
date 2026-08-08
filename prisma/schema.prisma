@@ -1,0 +1,608 @@
+// ============================================================================
+// Rental Management System — Prisma Schema
+// Derived strictly from the Problem Statement PDF (Odoo x Adamas Hackathon 2026)
+// Every model/field below is traceable to a specific PDF requirement.
+// ============================================================================
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ============================================================================
+// ENUMS
+// ============================================================================
+
+// PDF §User Role: "Admin" vs §4 "Client/Portal User"
+enum UserRole {
+  ADMIN
+  PORTAL_USER
+}
+
+// PDF §Admin: "Security Deposits are collected as fixed amount or percentage-based"
+enum DepositType {
+  FIXED
+  PERCENTAGE
+}
+
+// PDF §2 Security Deposit Management: "Track deposit payment status ... hold
+// deposits until products are successfully returned ... refunded / deducted"
+enum DepositStatus {
+  HELD
+  REFUNDED
+  PARTIALLY_DEDUCTED
+}
+
+// PDF §3 Late Return Fee Management: "Hourly, daily, weekly, or monthly
+// late fee calculation"
+enum LateFeeUnit {
+  HOURLY
+  DAILY
+  WEEKLY
+  MONTHLY
+}
+
+// PDF §3 Application Workflow (Client & Admin flows): quotation -> confirmed
+// -> invoice -> payment -> pickup -> return
+enum QuotationStatus {
+  DRAFT
+  SENT
+  CONFIRMED
+  CANCELLED
+}
+
+// PDF: "Add the shipping details or select to collect the product from the store"
+enum DeliveryMethod {
+  SHIPPING
+  STORE_PICKUP
+}
+
+// PDF workflow: order created -> confirmed -> invoiced -> picked up -> returned
+// (late or on-time) -> cancelled (edge case, referenced implicitly by
+// "Deposit history" needing a terminal cancelled state)
+enum RentalOrderStatus {
+  CONFIRMED
+  INVOICED
+  PICKED_UP
+  RETURNED
+  LATE_RETURNED
+  CANCELLED
+}
+
+// PDF: "Provide payment information" / "make the payment with the security deposit"
+enum PaymentType {
+  RENTAL_PAYMENT
+  SECURITY_DEPOSIT
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  REFUNDED
+  PARTIALLY_REFUNDED
+  FAILED
+}
+
+// PDF §5 Price & Attributes: "Create product Variants like Brand,
+// Manufacturer, Color, Size"
+enum AttributeName {
+  BRAND
+  MANUFACTURER
+  COLOR
+  SIZE
+}
+
+// PDF §4 Pickup & Return Management -> Invoice: "Automatic invoice generation"
+enum InvoiceStatus {
+  DRAFT
+  GENERATED
+  PAID
+}
+
+// PDF §4 Return: "Damage reporting ... Repair workflow initiation when required"
+enum RepairStatus {
+  NOT_REQUIRED
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
+
+// ============================================================================
+// USERS & PROFILE
+// PDF §Authentication: "Portal user Login / New User Registration / Profile
+// Creation" + §4 "Register and manage their profile" + "profile image"
+// ============================================================================
+
+model User {
+  id           String   @id @default(uuid())
+  firstName    String
+  lastName     String
+  email        String   @unique
+  passwordHash String
+  profileImage String? // PDF: "profile & profile image"
+  role         UserRole @default(PORTAL_USER)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  // Portal user side (PDF §4: manage addresses, orders, payments)
+  addresses      Address[]
+  rentalOrders   RentalOrder[]     @relation("CustomerOrders")
+  quotations     Quotation[]       @relation("CustomerQuotations")
+  payments       Payment[]
+  notifications  Notification[]
+
+  // Admin side (PDF: "admin will create the quotation" / "confirm the
+  // quotations and create the invoice")
+  quotationsCreated Quotation[]   @relation("AdminCreatedQuotations")
+  ordersHandled     RentalOrder[] @relation("AdminHandledOrders")
+  sessions          Session[]
+
+  @@index([email])
+}
+
+// PDF §4: "Add delivery address" — customer shipping addresses
+model Address {
+  id         String   @id @default(uuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  line1      String
+  line2      String?
+  city       String
+  state      String
+  postalCode String
+  country    String
+  phone      String
+  isDefault  Boolean  @default(false)
+  createdAt  DateTime @default(now())
+
+  rentalOrders RentalOrder[]
+
+  @@index([userId])
+}
+
+// ============================================================================
+// ORG-WIDE CONFIGURATION
+// PDF §Admin Responsibilities: "Configuration organization-specific Rental
+// settings" + "Maintain pricelist, Late fees, Deposit amount, pickup and
+// return of the Rental Products"
+// ============================================================================
+
+model RentalSettings {
+  id                    String       @id @default(uuid())
+  defaultDepositType    DepositType  @default(PERCENTAGE)
+  defaultDepositValue   Decimal      @db.Decimal(10, 2) // fixed amount OR percentage value
+  defaultPriceListId    String?
+  defaultPriceList      PriceList?   @relation(fields: [defaultPriceListId], references: [id])
+  defaultLateFeeRuleId  String?
+  defaultLateFeeRule    LateFeeRule? @relation(fields: [defaultLateFeeRuleId], references: [id])
+  updatedAt             DateTime     @updatedAt
+}
+
+// ============================================================================
+// PRODUCT CATALOG
+// PDF §Admin: "Creating products & Pricelist" + §5 "Create product Variants
+// like Brand, Manufacturer, Color, Size"
+// ============================================================================
+
+model Product {
+  id          String   @id @default(uuid())
+  name        String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  variants       ProductVariant[]
+  priceListItems PriceListItem[]
+
+  @@index([name])
+}
+
+model Attribute {
+  id     String         @id @default(uuid())
+  name   AttributeName  @unique // Brand, Manufacturer, Color, Size
+  values AttributeValue[]
+}
+
+model AttributeValue {
+  id          String    @id @default(uuid())
+  attributeId String
+  attribute   Attribute @relation(fields: [attributeId], references: [id], onDelete: Cascade)
+  value       String
+
+  variantLinks VariantAttributeValue[]
+
+  @@unique([attributeId, value])
+}
+
+// PDF: pickup uses "Barcode or QR code scanning" -> variant carries the
+// scannable identifier; stock is tracked per variant (§4 "Automatic stock
+// updates")
+model ProductVariant {
+  id            String   @id @default(uuid())
+  productId     String
+  product       Product  @relation(fields: [productId], references: [id], onDelete: Cascade)
+  sku           String   @unique
+  barcode       String?  @unique
+  stockQuantity Int      @default(0)
+  createdAt     DateTime @default(now())
+
+  attributeValues VariantAttributeValue[]
+  quotationLines  QuotationLine[]
+  orderLines      RentalOrderLine[]
+  priceListItems  PriceListItem[]
+  stockMovements  StockMovement[]
+
+  @@index([productId])
+}
+
+model VariantAttributeValue {
+  id               String         @id @default(uuid())
+  variantId        String
+  variant          ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  attributeValueId String
+  attributeValue   AttributeValue @relation(fields: [attributeValueId], references: [id], onDelete: Cascade)
+
+  @@unique([variantId, attributeValueId])
+}
+
+// PDF §Admin: "Creating rental period"
+model RentalPeriod {
+  id        String   @id @default(uuid())
+  name      String   // e.g. "Daily", "Weekly", "Monthly"
+  unit      LateFeeUnit
+  duration  Int      // number of units per period (e.g. 1 day, 7 days)
+  createdAt DateTime @default(now())
+
+  quotationLines QuotationLine[]
+  orderLines     RentalOrderLine[]
+  priceListItems PriceListItem[]
+}
+
+// PDF §5 Price & Attributes: "one default pricelist ... multiple pricelists
+// as required ... some pricelists are for specific time period"
+model PriceList {
+  id        String    @id @default(uuid())
+  name      String
+  isDefault Boolean   @default(false)
+  validFrom DateTime?
+  validTo   DateTime?
+  createdAt DateTime  @default(now())
+
+  items           PriceListItem[]
+  settingsDefault RentalSettings[]
+
+  @@index([isDefault])
+}
+
+model PriceListItem {
+  id             String          @id @default(uuid())
+  priceListId    String
+  priceList      PriceList       @relation(fields: [priceListId], references: [id], onDelete: Cascade)
+  productId      String
+  product        Product         @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variantId      String?
+  variant        ProductVariant? @relation(fields: [variantId], references: [id])
+  rentalPeriodId String
+  rentalPeriod   RentalPeriod    @relation(fields: [rentalPeriodId], references: [id])
+  pricePerUnit   Decimal         @db.Decimal(10, 2)
+
+  @@unique([priceListId, productId, variantId, rentalPeriodId])
+}
+
+// ============================================================================
+// QUOTATIONS
+// PDF §Client/Portal User: "the admin will create the quotation and if the
+// client wants to rent it on the spot, the admin will confirm the quotations
+// and create the invoice" + §Admin: "Create Quotation Template and Header &
+// Footer for Quotation to send to the client"
+// ============================================================================
+
+model QuotationTemplate {
+  id            String   @id @default(uuid())
+  name          String
+  headerContent String
+  footerContent String
+  createdAt     DateTime @default(now())
+
+  quotations Quotation[]
+}
+
+model Quotation {
+  id            String             @id @default(uuid())
+  quotationNo   String             @unique
+  customerId    String
+  customer      User               @relation("CustomerQuotations", fields: [customerId], references: [id])
+  createdById   String
+  createdBy     User               @relation("AdminCreatedQuotations", fields: [createdById], references: [id])
+  templateId    String?
+  template      QuotationTemplate? @relation(fields: [templateId], references: [id])
+  status        QuotationStatus    @default(DRAFT)
+  validUntil    DateTime?
+  createdAt     DateTime           @default(now())
+  updatedAt     DateTime           @updatedAt
+
+  lines       QuotationLine[]
+  rentalOrder RentalOrder?
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model QuotationLine {
+  id             String         @id @default(uuid())
+  quotationId    String
+  quotation      Quotation      @relation(fields: [quotationId], references: [id], onDelete: Cascade)
+  variantId      String
+  variant        ProductVariant @relation(fields: [variantId], references: [id])
+  rentalPeriodId String
+  rentalPeriod   RentalPeriod   @relation(fields: [rentalPeriodId], references: [id])
+  quantity       Int
+  unitPrice      Decimal        @db.Decimal(10, 2)
+  startDate      DateTime
+  endDate        DateTime
+  lineTotal      Decimal        @db.Decimal(10, 2)
+
+  @@index([quotationId])
+}
+
+// ============================================================================
+// RENTAL ORDERS
+// PDF workflow (Client): browse -> select product & period -> cart -> ship or
+// store pickup -> pay + deposit -> invoice download
+// PDF workflow (Admin): confirm quotation -> create invoice -> collect
+// payment + deposit -> check return -> settle deposit
+// ============================================================================
+
+model RentalOrder {
+  id                String            @id @default(uuid())
+  orderNo           String            @unique
+  quotationId       String?           @unique
+  quotation         Quotation?        @relation(fields: [quotationId], references: [id])
+  customerId        String
+  customer          User              @relation("CustomerOrders", fields: [customerId], references: [id])
+  handledById       String?
+  handledBy         User?             @relation("AdminHandledOrders", fields: [handledById], references: [id])
+  status            RentalOrderStatus @default(CONFIRMED)
+  deliveryMethod    DeliveryMethod
+  shippingAddressId String?
+  shippingAddress   Address?          @relation(fields: [shippingAddressId], references: [id])
+  subtotal          Decimal           @db.Decimal(10, 2)
+  taxAmount         Decimal           @db.Decimal(10, 2)
+  totalAmount       Decimal           @db.Decimal(10, 2)
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+
+  lines           RentalOrderLine[]
+  payments        Payment[]
+  securityDeposit SecurityDeposit?
+  invoice         Invoice?
+  pickup          Pickup?
+  productReturn   Return?
+  lateFeeCharges  LateFeeCharge[]
+
+  @@index([customerId])
+  @@index([status])
+}
+
+model RentalOrderLine {
+  id             String         @id @default(uuid())
+  orderId        String
+  order          RentalOrder    @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  variantId      String
+  variant        ProductVariant @relation(fields: [variantId], references: [id])
+  rentalPeriodId String
+  rentalPeriod   RentalPeriod   @relation(fields: [rentalPeriodId], references: [id])
+  quantity       Int
+  unitPrice      Decimal        @db.Decimal(10, 2)
+  startDate      DateTime
+  endDate        DateTime
+  lineTotal      Decimal        @db.Decimal(10, 2)
+
+  @@index([orderId])
+}
+
+// ============================================================================
+// PAYMENTS & SECURITY DEPOSIT
+// PDF: "Add payment related information and make the payment with the
+// security deposit" + §2 Security Deposit Management
+// ============================================================================
+
+model Payment {
+  id             String        @id @default(uuid())
+  orderId        String
+  order          RentalOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  userId         String
+  user           User          @relation(fields: [userId], references: [id])
+  type           PaymentType
+  amount         Decimal       @db.Decimal(10, 2)
+  status         PaymentStatus @default(PENDING)
+  method         String        // e.g. card, UPI — PDF only says "payment information", method left generic
+  transactionRef String?
+  paidAt         DateTime?
+  createdAt      DateTime      @default(now())
+
+  @@index([orderId])
+  @@index([status])
+}
+
+// PDF §2: "fixed amount or percentage-based ... hold deposits until returned
+// ... on-time = full refund ... late = penalty deducted, rest refunded ...
+// maintain complete deposit history"
+model SecurityDeposit {
+  id             String        @id @default(uuid())
+  orderId        String        @unique
+  order          RentalOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  depositType    DepositType
+  amountHeld     Decimal       @db.Decimal(10, 2)
+  status         DepositStatus @default(HELD)
+  deductedAmount Decimal       @default(0) @db.Decimal(10, 2)
+  refundedAmount Decimal       @default(0) @db.Decimal(10, 2)
+  heldAt         DateTime      @default(now())
+  settledAt      DateTime?
+
+  history DepositHistoryEntry[]
+}
+
+// PDF §2: "Maintain complete deposit history"
+model DepositHistoryEntry {
+  id                String          @id @default(uuid())
+  securityDepositId String
+  securityDeposit   SecurityDeposit @relation(fields: [securityDepositId], references: [id], onDelete: Cascade)
+  action            String          // HELD | DEDUCTED | REFUNDED
+  amount            Decimal         @db.Decimal(10, 2)
+  note              String?
+  createdAt         DateTime        @default(now())
+
+  @@index([securityDepositId])
+}
+
+// ============================================================================
+// LATE FEES
+// PDF §3 Late Return Fee Management: configurable rules, hourly/daily/weekly/
+// monthly, grace period, max cap, auto invoice generation
+// ============================================================================
+
+model LateFeeRule {
+  id            String      @id @default(uuid())
+  name          String
+  unit          LateFeeUnit
+  ratePerUnit   Decimal     @db.Decimal(10, 2)
+  gracePeriod   Int         @default(0) // in the same unit as `unit`
+  maxLateFee    Decimal?    @db.Decimal(10, 2)
+  createdAt     DateTime    @default(now())
+
+  charges         LateFeeCharge[]
+  settingsDefault RentalSettings[]
+}
+
+model LateFeeCharge {
+  id               String      @id @default(uuid())
+  orderId          String
+  order            RentalOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  lateFeeRuleId    String
+  lateFeeRule      LateFeeRule @relation(fields: [lateFeeRuleId], references: [id])
+  lateUnitsElapsed Int
+  calculatedAmount Decimal     @db.Decimal(10, 2)
+  cappedAmount     Decimal     @db.Decimal(10, 2) // after applying maxLateFee
+  appliedAt        DateTime    @default(now())
+
+  @@index([orderId])
+}
+
+// ============================================================================
+// INVOICE
+// PDF: "download the invoice from the portal" + §3 "Automatic invoice
+// generation"
+// ============================================================================
+
+model Invoice {
+  id          String        @id @default(uuid())
+  invoiceNo   String        @unique
+  orderId     String        @unique
+  order       RentalOrder   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  subtotal    Decimal       @db.Decimal(10, 2)
+  taxAmount   Decimal       @db.Decimal(10, 2)
+  totalAmount Decimal       @db.Decimal(10, 2)
+  status      InvoiceStatus @default(DRAFT)
+  pdfUrl      String?
+  issuedAt    DateTime?
+  createdAt   DateTime      @default(now())
+}
+
+// ============================================================================
+// PICKUP & RETURN
+// PDF §4 Pickup & Return Management
+// ============================================================================
+
+// PDF Pickup: "Daily pickup schedule, route/sequence planning, pickup
+// confirmation, customer notifications, barcode/QR scanning, pickup checklist"
+model Pickup {
+  id               String      @id @default(uuid())
+  orderId          String      @unique
+  order            RentalOrder @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  scheduledDate    DateTime
+  sequenceNo       Int?        // route/sequence planning
+  confirmedAt      DateTime?
+  notificationSent Boolean     @default(false)
+  createdAt        DateTime    @default(now())
+
+  checklistItems PickupChecklistItem[]
+}
+
+model PickupChecklistItem {
+  id          String  @id @default(uuid())
+  pickupId    String
+  pickup      Pickup  @relation(fields: [pickupId], references: [id], onDelete: Cascade)
+  description String
+  isChecked   Boolean @default(false)
+}
+
+// PDF Return: "daily return schedule, product condition inspection, damage
+// reporting, missing accessories verification, return confirmation,
+// automatic stock updates, deposit settlement, late fee calculation, repair
+// workflow initiation when required"
+model Return {
+  id                      String       @id @default(uuid())
+  orderId                 String       @unique
+  order                   RentalOrder  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  scheduledDate           DateTime
+  actualReturnDate        DateTime?
+  isLate                  Boolean      @default(false)
+  conditionInspectionNote String?
+  damageReported          Boolean      @default(false)
+  damageDescription       String?
+  missingAccessoriesNote  String?
+  repairStatus            RepairStatus @default(NOT_REQUIRED)
+  confirmedAt             DateTime?
+  createdAt               DateTime     @default(now())
+}
+
+// PDF Return: "Automatic stock updates" — audit trail of stock changes
+model StockMovement {
+  id         String         @id @default(uuid())
+  variantId  String
+  variant    ProductVariant @relation(fields: [variantId], references: [id], onDelete: Cascade)
+  change     Int            // negative on pickup, positive on return
+  reason     String         // e.g. "PICKUP", "RETURN"
+  occurredAt DateTime       @default(now())
+
+  @@index([variantId])
+}
+
+// ============================================================================
+// NOTIFICATIONS
+// PDF Pickup: "Customer notifications"
+// ============================================================================
+
+model Notification {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  message   String
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+// ============================================================================
+// AUTH SESSIONS
+// Stores refresh tokens server-side to enable revocation.
+// One row per active session — deleted on logout or token rotation.
+// ============================================================================
+
+model Session {
+  id        String   @id @default(uuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  token     String   @unique // the signed refresh JWT itself (used as lookup key)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([expiresAt])
+}

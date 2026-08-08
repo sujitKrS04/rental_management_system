@@ -1,0 +1,138 @@
+/* ── Google Fonts ─────────────────────────────────────────────────────────── */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&family=Inter:wght@300;400;500;600;700&family=IBM+Plex+Mono:ital,wght@0,400;0,500;0,600;1,400&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Design Token CSS Custom Properties ──────────────────────────────────── */
+/* All values are verbatim from the spec. Do not modify these root tokens.    */
+:root {
+  /* Brand palette */
+  --color-ink:        #14171C;
+  --color-paper:      #EDEDE7;
+  --color-amber:      #E8A23D;
+  --color-teal:       #1F6F63;
+  --color-rust:       #C1443B;
+  --color-text-muted: #6B7280;
+
+  /* Semantic tokens — light mode (ink-on-paper) */
+  --background:             #EDEDE7;  /* paper */
+  --foreground:             #14171C;  /* ink */
+  --border:                 #D4D4CC;
+  --input:                  #D4D4CC;
+  --ring:                   #1F6F63;  /* teal — focus ring */
+
+  --card:                   #F5F5F0;
+  --card-foreground:        #14171C;
+
+  --popover:                #FFFFFF;
+  --popover-foreground:     #14171C;
+
+  --primary:                #14171C;  /* ink */
+  --primary-foreground:     #EDEDE7;  /* paper */
+
+  --secondary:              #E8E8E2;
+  --secondary-foreground:   #14171C;
+
+  --muted:                  #E4E4DE;
+  --muted-foreground:       #6B7280;  /* text-muted */
+
+  --accent:                 #E8A23D;  /* amber */
+  --accent-foreground:      #14171C;
+
+  --destructive:            #C1443B;  /* rust */
+  --destructive-foreground: #EDEDE7;
+
+  /* Typography */
+  --font-display: "Space Grotesk", sans-serif;
+  --font-sans:    "Inter", sans-serif;
+  --font-mono:    "IBM Plex Mono", monospace;
+
+  /* Spacing / sizing tokens */
+  --radius: 4px;
+}
+
+/* ── Base Layer Reset ─────────────────────────────────────────────────────── */
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+    border-color: var(--border);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-size: 0.9375rem;  /* 15px — tighter than 16px default */
+    line-height: 1.6;
+    min-height: 100dvh;
+  }
+
+  /* Display headings use Space Grotesk */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-display);
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--foreground);
+  }
+
+  /* Monospace elements for IDs, timestamps, currency */
+  code, kbd, samp, pre,
+  [data-mono],
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+
+  /* Focus ring — consistent teal, no outline jumble */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+    border-radius: var(--radius);
+  }
+
+  /* Smooth scrolling */
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+}
+
+/* ── Utility layer additions ─────────────────────────────────────────────── */
+@layer utilities {
+  /* Mono utility — applied to amount/timestamp/ID cells */
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+    font-family: var(--font-mono);
+  }
+
+  /* Paper texture surface */
+  .surface {
+    background-color: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  /* Status chip base */
+  .status-base {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.125rem 0.5rem;
+    border-radius: 2px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+  }
+}
