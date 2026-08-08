@@ -6,6 +6,7 @@ import { OrderCard } from '@/components/portal/OrderCard';
 import { useApi } from '@/hooks/useApi';
 import { ordersApi } from '@/lib/portalApi';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/EmptyState';
 
 export default function MyOrdersPage() {
   const router = useRouter();
@@ -38,23 +39,29 @@ export default function MyOrdersPage() {
       )}
 
       {!loading && orders && orders.length === 0 && (
-        <div className="flex flex-col items-center justify-center py-20 text-center space-y-4">
-          <ClipboardList className="w-10 h-10 text-muted-foreground/30" strokeWidth={1} />
-          <p className="font-medium text-muted-foreground">No orders yet.</p>
-          <Button id="start-renting-btn" onClick={() => router.push('/catalog')}>
-            Start Renting
-          </Button>
-        </div>
+        <EmptyState
+          icon={ClipboardList}
+          title="No Orders Yet"
+          description="You haven't placed any rental orders yet. Browse our catalog to select equipment and book a rental period."
+          action={{
+            label: "Explore Catalog",
+            href: "/catalog",
+          }}
+        />
       )}
 
       {!loading && orders && orders.length > 0 && (
         <div className="space-y-3">
-          {orders.map((order) => (
-            <OrderCard
+          {orders.map((order, idx) => (
+            <div
               key={order.id}
-              order={order}
-              onClick={() => router.push(`/my-orders/${order.id}`)}
-            />
+              className={`animate-stagger stagger-${Math.min(idx + 1, 8)}`}
+            >
+              <OrderCard
+                order={order}
+                onClick={() => router.push(`/my-orders/${order.id}`)}
+              />
+            </div>
           ))}
         </div>
       )}

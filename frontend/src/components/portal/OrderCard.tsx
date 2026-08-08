@@ -133,7 +133,7 @@ export function OrderCard({ order, compact = false, onClick, className }: OrderC
       className={cn(
         'group flex w-full text-left border border-border bg-card overflow-hidden',
         'transition-all duration-200',
-        onClick && 'hover:border-ink/30 hover:shadow-[0_4px_24px_-6px_rgba(0,0,0,0.12)] cursor-pointer',
+        onClick && 'card-interactive hover:border-ink/30 cursor-pointer',
         className,
       )}
     >
@@ -181,7 +181,7 @@ export function OrderCard({ order, compact = false, onClick, className }: OrderC
           {/* Status chip */}
           <div
             className={cn(
-              'flex items-center gap-1 border text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 shrink-0',
+              'flex items-center gap-1 border text-[10px] font-semibold uppercase tracking-wide px-2 py-0.5 shrink-0 transition-all duration-300 ease-in-out motion-reduce:transition-none',
               status.className,
             )}
           >

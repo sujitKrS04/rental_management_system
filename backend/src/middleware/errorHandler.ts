@@ -1,4 +1,5 @@
 import { Request, Response, NextFunction } from 'express';
+import { ZodError } from 'zod';
 
 export interface AppError extends Error {
   statusCode?: number;
@@ -6,21 +7,36 @@ export interface AppError extends Error {
 }
 
 export function errorHandler(
-  err: AppError,
+  err: AppError | ZodError,
   _req: Request,
   res: Response,
   _next: NextFunction,
 ): void {
-  const statusCode = err.statusCode ?? 500;
+  // ── Zod validation errors → 422 ───────────────────────────────────────────
+  if (err instanceof ZodError) {
+    res.status(422).json({
+      error: {
+        code: 'VALIDATION_ERROR',
+        message: 'Request validation failed',
+        fields: err.errors.map((e) => ({
+          path: e.path.join('.'),
+          message: e.message,
+        })),
+      },
+    });
+    return;
+  }
+
+  const statusCode = (err as AppError).statusCode ?? 500;
   const message = err.message ?? 'Internal Server Error';
 
   // Don't leak stack traces in production
   const body =
     process.env.NODE_ENV === 'production'
-      ? { error: { code: err.code ?? 'INTERNAL_ERROR', message } }
+      ? { error: { code: (err as AppError).code ?? 'INTERNAL_ERROR', message } }
       : {
           error: {
-            code: err.code ?? 'INTERNAL_ERROR',
+            code: (err as AppError).code ?? 'INTERNAL_ERROR',
             message,
             stack: err.stack,
           },

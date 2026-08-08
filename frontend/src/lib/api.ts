@@ -51,11 +51,12 @@ export async function apiRequest<T>(
   }
 
   if (!res.ok) {
-    const errorData = await res.json().catch(() => ({ message: 'Network error' })) as Record<string, unknown>;
+    const errorData = await res.json().catch(() => ({ error: { message: 'Network error', code: 'NETWORK_ERROR' } })) as Record<string, unknown>;
+    const errObj = (errorData?.error ?? errorData) as Record<string, unknown>;
     throw new ApiError(
-      (errorData?.message as string) ?? 'Request failed',
+      (errObj?.message as string) ?? 'Request failed',
       res.status,
-      errorData?.code as string | undefined,
+      errObj?.code as string | undefined,
     );
   }
 

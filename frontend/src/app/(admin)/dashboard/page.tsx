@@ -67,11 +67,12 @@ const STATUS_BAR_COLORS: Record<string, string> = {
 
 // ── Stagger hook ───────────────────────────────────────────────────────────────
 
-function useStagger(count: number, offsetMs = 100) {
+function useStagger(count: number, offsetMs = 100, enabled = true) {
   const [visible, setVisible] = useState<boolean[]>(Array(count).fill(false));
   const ran = useRef(false);
 
   useEffect(() => {
+    if (!enabled) return;          // wait until data is ready
     if (ran.current) return;
     ran.current = true;
     const timers: ReturnType<typeof setTimeout>[] = [];
@@ -87,7 +88,7 @@ function useStagger(count: number, offsetMs = 100) {
       );
     }
     return () => timers.forEach(clearTimeout);
-  }, [count, offsetMs]);
+  }, [count, offsetMs, enabled]);
 
   return visible;
 }
@@ -273,8 +274,10 @@ export default function AdminDashboardPage() {
 
   useEffect(() => { void load(); }, []);
 
-  // 8 operational widgets + 3 financial widgets = 11 total staggered items
-  const visible = useStagger(11, 100);
+  // 8 operational widgets + 3 financial widgets = 11 total staggered items.
+  // enabled only after metrics are loaded so the stagger fires on the real layout,
+  // not during the loading skeleton phase.
+  const visible = useStagger(11, 80, !!metrics);
 
   // ── Loading skeleton ─────────────────────────────────────────────────────────
   if (loading) {

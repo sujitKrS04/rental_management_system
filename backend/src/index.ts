@@ -77,4 +77,17 @@ app.listen(env.PORT, () => {
   console.log(`   API prefix:  ${API_PREFIX}`);
 });
 
+// ── Process-level safety net ───────────────────────────────────────────────
+// Prevents silent crashes from unhandled promise rejections during demo.
+process.on('unhandledRejection', (reason: unknown) => {
+  console.error('[UnhandledRejection]', reason);
+  // Do NOT exit in dev — let the server keep running and show the error
+});
+
+process.on('uncaughtException', (err: Error) => {
+  console.error('[UncaughtException]', err.message, err.stack);
+  // Exit so nodemon/pm2 can restart cleanly
+  process.exit(1);
+});
+
 export { app };

@@ -20,11 +20,11 @@ import { cn } from "@/lib/utils";
 const badgeVariants = cva(
   [
     "inline-flex items-center gap-1.5",
-    "rounded-sm",                        // 2px — our sm radius token
+    "rounded-sm",                        // 2px — sm radius token
     "px-2 py-0.5",
-    "text-xs font-medium uppercase tracking-wide",
+    "text-xs font-medium uppercase tracking-wide font-mono",
     "border",
-    "transition-colors duration-100",
+    "transition-all duration-300 ease-in-out motion-reduce:transition-none", // Smooth morphing for status changes
     "select-none whitespace-nowrap",
   ],
   {
@@ -33,13 +33,15 @@ const badgeVariants = cva(
         default:
           "bg-ink text-paper border-ink",
         active:
-          "bg-teal/10 text-teal border-teal/30",
+          "bg-teal/15 text-teal border-teal/40 font-semibold",
         warning:
-          "bg-amber/10 text-amber border-amber/30",
+          "bg-amber/15 text-amber-700 border-amber/40 font-semibold dark:text-amber-400",
         destructive:
-          "bg-rust/10 text-rust border-rust/30",
+          "bg-rust/15 text-rust border-rust/40 font-semibold",
         muted:
           "bg-muted text-muted-foreground border-border",
+        info:
+          "bg-sky-50 text-sky-700 border-sky-300 font-semibold",
         outline:
           "bg-transparent text-foreground border-border",
       },

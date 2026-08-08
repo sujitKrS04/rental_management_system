@@ -80,11 +80,16 @@ export class PickupsRepository {
   }
 
   /**
-   * The atomic transaction for pickup confirmation:
-   * 1. Upsert Pickup record
-   * 2. Save PickupChecklistItem entries
-   * 3. Create negative StockMovement entries (change = -quantity, reason = 'PICKUP')
-   * 4. Update RentalOrder.status -> PICKED_UP and handledById -> adminId
+   * The atomic transaction for pickup confirmation.
+   *
+   * Stock was already decremented at order creation (checkout → createOrderTransaction).
+   * Pickup must NOT touch stock again — that would double-deduct.
+   *
+   * Steps:
+   *   1. Guard: reject if already PICKED_UP (idempotency for admin retries)
+   *   2. Upsert Pickup record (safe for re-confirm flow)
+   *   3. Replace PickupChecklistItem entries atomically
+   *   4. Flip RentalOrder.status → PICKED_UP
    */
   async confirmPickupTransaction(params: ConfirmPickupParams) {
     return prisma.$transaction(async (tx) => {
@@ -95,6 +100,32 @@ export class PickupsRepository {
 
       if (!order) {
         throw new Error(`Order ${params.orderId} not found`);
+      }
+
+      // Idempotency guard — re-hitting confirm on an already PICKED_UP order is safe
+      // (admin UI may retry if network blips). Allow it through but don't double-process.
+      if (order.status === 'PICKED_UP') {
+        // Just re-fetch and return the current state
+        const existing = await tx.pickup.findUnique({
+          where: { orderId: params.orderId },
+        });
+        if (existing) {
+          const currentOrder = await tx.rentalOrder.findUnique({
+            where: { id: params.orderId },
+            include: {
+              customer: { select: { id: true, firstName: true, lastName: true, email: true } },
+              handledBy: { select: { id: true, firstName: true, lastName: true } },
+              lines: {
+                include: {
+                  variant: { include: { product: { select: { id: true, name: true } } } },
+                  rentalPeriod: true,
+                },
+              },
+              pickup: { include: { checklistItems: true } },
+            },
+          });
+          return { order: currentOrder!, pickup: existing };
+        }
       }
 
       const now = new Date();
@@ -114,7 +145,7 @@ export class PickupsRepository {
         },
       });
 
-      // 2. Delete existing checklist items if re-confirming, then create new ones
+      // 2. Replace checklist items atomically
       await tx.pickupChecklistItem.deleteMany({
         where: { pickupId: pickup.id },
       });
@@ -129,18 +160,10 @@ export class PickupsRepository {
         });
       }
 
-      // 3. Create negative StockMovement entries for each variant line
-      for (const line of order.lines) {
-        await tx.stockMovement.create({
-          data: {
-            variantId: line.variantId,
-            change: -line.quantity,
-            reason: 'PICKUP',
-          },
-        });
-      }
+      // NOTE: Stock was already decremented at checkout (createOrderTransaction step 7).
+      // Do NOT create StockMovement or decrement stockQuantity here.
 
-      // 4. Update RentalOrder.status -> PICKED_UP and handledById -> adminId
+      // 3. Flip RentalOrder.status → PICKED_UP
       const updatedOrder = await tx.rentalOrder.update({
         where: { id: params.orderId },
         data: {

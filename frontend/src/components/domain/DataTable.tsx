@@ -27,6 +27,7 @@ import {
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { Input } from '@/components/ui/input';
+import { EmptyState } from '@/components/ui/EmptyState';
 import {
   Table,
   TableBody,
@@ -194,19 +195,23 @@ export function DataTable<TData extends object>({
           {/* Empty state */}
           {!isLoading && sorted.length === 0 && (
             <TableRow>
-              <TableCell colSpan={columns.length} className="text-center py-16">
-                <div className="flex flex-col items-center gap-2.5 text-muted-foreground">
-                  <FileX className="w-9 h-9 opacity-30" />
-                  <p className="text-sm">{emptyMessage}</p>
-                  {search && (
-                    <button
-                      onClick={() => setSearch('')}
-                      className="text-xs text-teal underline-offset-2 hover:underline"
-                    >
-                      Clear search
-                    </button>
-                  )}
-                </div>
+              <TableCell colSpan={columns.length} className="p-6 text-center">
+                <EmptyState
+                  title="No Records Found"
+                  description={
+                    search
+                      ? `No matching records found for "${search}". Try adjusting your filter.`
+                      : emptyMessage
+                  }
+                  action={
+                    search
+                      ? {
+                          label: "Clear Search",
+                          onClick: () => setSearch(""),
+                        }
+                      : undefined
+                  }
+                />
               </TableCell>
             </TableRow>
           )}

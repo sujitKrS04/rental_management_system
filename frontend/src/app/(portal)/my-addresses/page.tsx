@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { FormField } from '@/components/domain/FormField';
 import { Modal } from '@/components/domain/Modal';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { useApi } from '@/hooks/useApi';
 import { portalProfileApi, type Address, type AddressInput } from '@/lib/portalApi';
 
@@ -276,28 +277,34 @@ export default function MyAddressesPage() {
       )}
 
       {!loading && addresses && addresses.length === 0 && (
-        <div className="surface p-10 text-center space-y-3">
-          <MapPin className="w-10 h-10 text-muted-foreground/30 mx-auto" strokeWidth={1} />
-          <p className="text-muted-foreground text-sm">No addresses saved yet.</p>
-          <Button id="add-first-address-btn" onClick={() => { setFormError(''); setCreateOpen(true); }}>
-            <Plus className="w-4 h-4" />
-            Add Your First Address
-          </Button>
-        </div>
+        <EmptyState
+          icon={MapPin}
+          title="No Saved Addresses"
+          description="Save a delivery address to make equipment checkout fast and effortless."
+          action={{
+            label: "Add Your First Address",
+            onClick: () => { setFormError(''); setCreateOpen(true); },
+            icon: Plus,
+          }}
+        />
       )}
 
       {!loading && addresses && addresses.length > 0 && (
         <div className="space-y-3">
-          {addresses.map((addr) => (
-            <AddressCard
+          {addresses.map((addr, idx) => (
+            <div
               key={addr.id}
-              address={addr}
-              onEdit={() => { setFormError(''); setEditTarget(addr); }}
-              onDelete={() => handleDelete(addr.id)}
-              onSetDefault={() => handleSetDefault(addr.id)}
-              deleting={deletingId === addr.id}
-              settingDefault={defaultingId === addr.id}
-            />
+              className={`animate-stagger stagger-${Math.min(idx + 1, 8)}`}
+            >
+              <AddressCard
+                address={addr}
+                onEdit={() => { setFormError(''); setEditTarget(addr); }}
+                onDelete={() => handleDelete(addr.id)}
+                onSetDefault={() => handleSetDefault(addr.id)}
+                deleting={deletingId === addr.id}
+                settingDefault={defaultingId === addr.id}
+              />
+            </div>
           ))}
         </div>
       )}

@@ -1,6 +1,7 @@
 'use client';
 
 import { CreditCard, IndianRupee, CheckCircle2, Clock, AlertTriangle, XCircle, RotateCcw } from 'lucide-react';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { useApi } from '@/hooks/useApi';
 import { portalProfileApi, type PortalPayment } from '@/lib/portalApi';
 
@@ -155,14 +156,23 @@ export default function MyPaymentsPage() {
             </div>
 
             {payments.length === 0 ? (
-              <div className="px-5 py-10 text-center">
-                <CreditCard className="w-8 h-8 text-muted-foreground/30 mx-auto" strokeWidth={1} />
-                <p className="text-sm text-muted-foreground mt-3">No payments yet.</p>
+              <div className="p-6">
+                <EmptyState
+                  icon={CreditCard}
+                  title="No Payment Transactions"
+                  description="Your rental payments and security deposit transactions will appear here once an order is placed."
+                  action={{
+                    label: "Browse Equipment Catalog",
+                    href: "/catalog",
+                  }}
+                />
               </div>
             ) : (
               <div className="px-5">
-                {payments.map((p) => (
-                  <PaymentRow key={p.id} payment={p} />
+                {payments.map((p, idx) => (
+                  <div key={p.id} className={`animate-stagger stagger-${Math.min(idx + 1, 8)}`}>
+                    <PaymentRow payment={p} />
+                  </div>
                 ))}
               </div>
             )}

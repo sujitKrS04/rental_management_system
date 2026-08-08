@@ -6,6 +6,7 @@ import { useState, useMemo } from 'react';
 import { ProductCard } from '@/components/portal/ProductCard';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/EmptyState';
 import { useApi } from '@/hooks/useApi';
 import { catalogApi } from '@/lib/portalApi';
 
@@ -79,32 +80,39 @@ export default function CatalogPage() {
       {/* Product grid */}
       {!loading && filtered.length > 0 && (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          {filtered.map((product) => (
-            <ProductCard
+          {filtered.map((product, idx) => (
+            <div
               key={product.id}
-              product={product}
-              onView={(id) => router.push(`/catalog/${id}`)}
-            />
+              className={`animate-stagger stagger-${Math.min(idx + 1, 8)}`}
+            >
+              <ProductCard
+                product={product}
+                onView={(id) => router.push(`/catalog/${id}`)}
+              />
+            </div>
           ))}
         </div>
       )}
 
       {/* Empty state */}
       {!loading && filtered.length === 0 && !error && (
-        <div className="flex flex-col items-center justify-center py-20 text-center">
-          <Package className="w-10 h-10 text-muted-foreground/30 mb-3" strokeWidth={1} />
-          <p className="font-medium text-muted-foreground">
-            {search ? 'No products match your search.' : 'No products available yet.'}
-          </p>
-          {search && (
-            <button
-              onClick={() => setSearch('')}
-              className="mt-2 text-sm text-teal hover:underline"
-            >
-              Clear search
-            </button>
-          )}
-        </div>
+        <EmptyState
+          icon={Package}
+          title={search ? "No Matching Products" : "No Products Available"}
+          description={
+            search
+              ? `No products match your search "${search}". Try adjusting your keyword or filter.`
+              : "Our catalog is currently being updated with new equipment. Please check back shortly."
+          }
+          action={
+            search
+              ? {
+                  label: "Clear Search",
+                  onClick: () => setSearch(""),
+                }
+              : undefined
+          }
+        />
       )}
     </div>
   );

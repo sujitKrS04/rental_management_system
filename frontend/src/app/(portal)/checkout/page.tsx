@@ -11,6 +11,7 @@ import { FormField } from '@/components/domain/FormField';
 import { fmtCurrency } from '@/components/portal/OrderCard';
 import { useCartStore } from '@/store/cartStore';
 import { ordersApi, type CreateOrderPayload } from '@/lib/portalApi';
+import { CheckoutSchema } from '@/lib/validation';
 
 const TAX_RATE = 0.18;
 
@@ -73,14 +74,20 @@ export default function CheckoutPage() {
   }
 
   async function handlePlaceOrder() {
-    if (deliveryMethod === 'SHIPPING') {
-      if (!address.line1 || !address.city || !address.state || !address.postalCode || !address.phone) {
-        setError('Please fill all required shipping address fields.');
-        return;
-      }
-    }
-    if (!payment.cardNumber || !payment.expiry || !payment.cvv) {
-      setError('Please fill all payment fields.');
+    setError('');
+
+    // Zod validation — mirrors backend CreateOrderSchema
+    const result = CheckoutSchema.safeParse({
+      deliveryMethod,
+      shippingAddress: deliveryMethod === 'SHIPPING' ? address : undefined,
+      cardNumber: payment.cardNumber,
+      expiry: payment.expiry,
+      cvv: payment.cvv,
+    });
+
+    if (!result.success) {
+      const firstError = result.error.issues[0];
+      setError(firstError?.message ?? 'Please check your inputs and try again.');
       return;
     }
 

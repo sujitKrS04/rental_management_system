@@ -26,9 +26,7 @@ export function ProductCard({ product, onView }: ProductCardProps) {
   return (
     <div
       id={`product-card-${product.id}`}
-      className="group flex flex-col border border-border bg-card overflow-hidden
-                 hover:border-ink/30 hover:shadow-[0_6px_30px_-8px_rgba(0,0,0,0.12)]
-                 transition-all duration-200"
+      className="group flex flex-col border border-border bg-card overflow-hidden card-interactive hover:border-ink/40 transition-all duration-200"
     >
       {/* Top colour band (amber = available, muted = out of stock) */}
       <div className={`h-1.5 w-full ${inStock ? 'bg-amber' : 'bg-border'}`} />
