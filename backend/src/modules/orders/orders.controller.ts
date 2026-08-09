@@ -32,7 +32,7 @@ export async function getMyOrderById(req: Request, res: Response, next: NextFunc
   }
 }
 
-export async function getAllOrders(req: Request, res: Response, next: NextFunction) {
+export async function getAllOrders(_req: Request, res: Response, next: NextFunction) {
   try {
     const orders = await service.getAllOrders();
     res.json({ data: orders });

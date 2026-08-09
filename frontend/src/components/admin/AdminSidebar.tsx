@@ -12,6 +12,7 @@ import {
   Tag,
   Clock,
   CalendarDays,
+  CalendarRange,
   FileText,
   Settings,
   LogOut,
@@ -20,6 +21,7 @@ import {
   Truck,
   RotateCcw,
   Wrench,
+  LayoutDashboard as Pipeline,
 } from 'lucide-react';
 
 type NavItem =
@@ -37,14 +39,16 @@ const NAV_ITEMS: NavItem[] = [
   { label: 'Quotation Templates', href: '/quotation-templates',   icon: FileText },
   // ── Operations ──────────────────────────────────────────────────────────
   { type: 'divider', label: 'Operations' },
-  { label: 'Orders',     href: '/orders',     icon: ShoppingCart },
-  { label: 'Quotations', href: '/quotations', icon: ClipboardList },
-  { label: 'Pickups',    href: '/pickups',    icon: Truck },
-  { label: 'Returns',    href: '/returns',    icon: RotateCcw },
-  { label: 'Repairs',    href: '/repairs',    icon: Wrench },
-  { label: 'Customers',  href: '/customers',  icon: Users },
-  { label: 'Invoices',  href: '/invoices',  icon: ReceiptText },
-  { label: 'Settings',  href: '/settings',  icon: Settings },
+  { label: 'Order Pipeline', href: '/leases',    icon: Pipeline },
+  { label: 'Schedule',       href: '/schedule',  icon: CalendarRange },
+  { label: 'Orders',         href: '/orders',    icon: ShoppingCart },
+  { label: 'Quotations',     href: '/quotations', icon: ClipboardList },
+  { label: 'Pickups',        href: '/pickups',    icon: Truck },
+  { label: 'Returns',        href: '/returns',    icon: RotateCcw },
+  { label: 'Repairs',        href: '/repairs',    icon: Wrench },
+  { label: 'Customers',      href: '/customers',  icon: Users },
+  { label: 'Invoices',       href: '/invoices',  icon: ReceiptText },
+  { label: 'Settings',       href: '/settings',   icon: Settings },
 ];
 
 export function AdminSidebar() {

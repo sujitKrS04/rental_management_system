@@ -87,4 +87,35 @@ export class AuthController {
       next(err);
     }
   }
+
+  async forgotPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { email } = req.body;
+      if (!email || typeof email !== 'string') {
+        return next(createError('Email is required', 422, 'VALIDATION_ERROR'));
+      }
+      // Derive the frontend origin so the reset link points at the right domain
+      const origin = req.headers.origin || process.env['CORS_ORIGIN'] || 'http://localhost:3000';
+      const result = await service.forgotPassword(email.toLowerCase().trim(), origin);
+      res.json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
+
+  async resetPassword(req: Request, res: Response, next: NextFunction): Promise<void> {
+    try {
+      const { token, email, newPassword } = req.body;
+      if (!token || !email || !newPassword) {
+        return next(createError('token, email, and newPassword are required', 422, 'VALIDATION_ERROR'));
+      }
+      if (newPassword.length < 8) {
+        return next(createError('Password must be at least 8 characters', 422, 'VALIDATION_ERROR'));
+      }
+      const result = await service.resetPassword(token, email, newPassword);
+      res.json({ success: true, data: result });
+    } catch (err) {
+      next(err);
+    }
+  }
 }

@@ -77,4 +77,44 @@ export class AuthRepository {
   async cleanExpiredSessions() {
     return prisma.session.deleteMany({ where: { expiresAt: { lt: new Date() } } });
   }
+
+  // ── Password Reset ─────────────────────────────────────────────────────────
+
+  async createPasswordResetToken(userId: string, tokenHash: string, expiresAt: Date) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (prisma as any).passwordResetToken.create({
+      data: { userId, tokenHash, expiresAt },
+    });
+  }
+
+  async findValidResetToken(tokenHash: string) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (prisma as any).passwordResetToken.findUnique({
+      where: { tokenHash },
+      include: { user: { select: { id: true, email: true } } },
+    });
+  }
+
+  async markResetTokenUsed(id: string) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (prisma as any).passwordResetToken.update({
+      where: { id },
+      data: { usedAt: new Date() },
+    });
+  }
+
+  async findActiveResetTokensForUser(userId: string) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    return (prisma as any).passwordResetToken.findMany({
+      where: {
+        userId,
+        usedAt: null,
+        expiresAt: { gt: new Date() },
+      },
+    });
+  }
+
+  async updateUserPassword(userId: string, passwordHash: string) {
+    return prisma.user.update({ where: { id: userId }, data: { passwordHash } });
+  }
 }

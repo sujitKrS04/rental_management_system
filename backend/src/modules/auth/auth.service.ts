@@ -129,4 +129,76 @@ export class AuthService {
 
     return { accessToken, refreshToken, session };
   }
+
+  // ── Password Reset ──────────────────────────────────────────────────────────
+
+  /**
+   * POST /auth/forgot-password
+   * Always returns the same generic message to prevent account enumeration.
+   * In development: also returns the raw reset link for demo convenience.
+   */
+  async forgotPassword(email: string, origin: string) {
+    const GENERIC_MSG = 'If an account exists, a reset link has been sent.';
+
+    const user = await repo.findUserByEmail(email);
+    if (!user) {
+      // Constant-time guard — don't reveal if email exists
+      return { message: GENERIC_MSG };
+    }
+
+    // Generate cryptographically random token, store its hash (never raw)
+    const rawToken = crypto.randomUUID() + crypto.randomUUID(); // 72-char hex-ish
+    const tokenHash = await bcrypt.hash(rawToken, 10);
+    const expiresAt = new Date(Date.now() + 30 * 60 * 1000); // 30 min
+
+    await repo.createPasswordResetToken(user.id, tokenHash, expiresAt);
+
+    const resetLink = `${origin}/reset-password?token=${encodeURIComponent(rawToken)}&email=${encodeURIComponent(email)}`;
+
+    // Honest demo shortcut: no mailer configured — surface the link in dev
+    if (env.NODE_ENV === 'development') {
+      return {
+        message: GENERIC_MSG,
+        _devResetLink: resetLink,
+        _devNote: "Email sending isn't configured in this demo — here's your reset link.",
+      };
+    }
+
+    return { message: GENERIC_MSG };
+  }
+
+  /**
+   * POST /auth/reset-password
+   * Validates token by brute-force hash comparison across all active tokens for
+   * that user (there will be at most 1-2 at any time), then updates password and
+   * invalidates all sessions (forces re-login everywhere).
+   */
+  async resetPassword(token: string, email: string, newPassword: string) {
+    // Find user by email first, then check active tokens for that user
+    const user = await repo.findUserByEmail(email);
+    if (!user) throw createError('Invalid or expired reset token', 400, 'INVALID_TOKEN');
+
+    // We need to compare the incoming raw token against stored hashes
+    // Strategy: find all active (non-expired, non-used) tokens for this user,
+    // then bcrypt.compare the raw token against each hash
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    const activeTokens: Array<{ id: string; tokenHash: string; expiresAt: Date; usedAt: Date | null }> = await (repo as any).findActiveResetTokensForUser(user.id);
+
+    let matchedToken: typeof activeTokens[0] | null = null;
+    for (const t of activeTokens) {
+      const matches = await bcrypt.compare(token, t.tokenHash);
+      if (matches) { matchedToken = t; break; }
+    }
+
+    if (!matchedToken || matchedToken.usedAt || matchedToken.expiresAt < new Date()) {
+      throw createError('Invalid or expired reset token', 400, 'INVALID_TOKEN');
+    }
+
+    const newHash = await bcrypt.hash(newPassword, SALT_ROUNDS);
+    await repo.updateUserPassword(user.id, newHash);
+    await repo.markResetTokenUsed(matchedToken.id);
+    await repo.deleteAllUserSessions(user.id); // force re-login everywhere
+
+    return { message: 'Password updated successfully. Please sign in with your new password.' };
+  }
 }

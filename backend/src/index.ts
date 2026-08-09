@@ -30,6 +30,8 @@ import profileRouter from './modules/auth/profile.routes';
 import repairsRouter from './modules/repairs/repairs.routes';
 // Bonus — Predictive Maintenance Suggestions
 import maintenanceRouter from './modules/maintenance/maintenance.routes';
+// Bonus — Rental Scheduler Calendar
+import { scheduleRouter } from './modules/schedule/schedule.routes';
 
 const app = express();
 
@@ -74,6 +76,8 @@ app.use(`${API_PREFIX}/portal`, profileRouter);
 app.use(`${API_PREFIX}/repairs`, repairsRouter);
 // Bonus — Predictive Maintenance Suggestions
 app.use(`${API_PREFIX}/maintenance`, maintenanceRouter);
+// Bonus — Rental Scheduler Calendar
+app.use(`${API_PREFIX}/schedule`, scheduleRouter);
 
 // ── Error Handler (must be last) ───────────────────────────────────────────
 app.use(errorHandler);

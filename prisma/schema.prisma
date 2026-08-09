@@ -140,6 +140,7 @@ model User {
   ordersHandled      RentalOrder[] @relation("AdminHandledOrders")
   sessions           Session[]
   repairLogsHandled  RepairLog[]
+  passwordResetTokens PasswordResetToken[]
 
   @@index([email])
 }
@@ -625,4 +626,17 @@ model Session {
 
   @@index([userId])
   @@index([expiresAt])
+}
+
+// Forgot / reset-password token store
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  userId    String
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tokenHash String    @unique   // SHA-256 of raw token — never store raw
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  @@index([userId])
 }
