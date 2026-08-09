@@ -46,7 +46,7 @@ export default function ForgotPasswordPage() {
         {/* Ticket card */}
         <div className="relative flex shadow-2xl">
           {/* Stub */}
-          <div className="w-10 flex-shrink-0 bg-amber flex flex-col items-center justify-between py-6 px-1">
+          <div className="w-10 flex-shrink-0 bg-violet flex flex-col items-center justify-between py-6 px-1">
             <span
               className="font-display font-black text-ink text-[9px] tracking-[0.2em] uppercase"
               style={{ writingMode: 'vertical-lr', transform: 'rotate(180deg)' }}
@@ -85,8 +85,8 @@ export default function ForgotPasswordPage() {
                   If an account exists, a reset link has been sent.
                 </div>
                 {devLink && (
-                  <div className="bg-amber/10 border border-amber/30 px-3 py-3 space-y-2">
-                    <p className="text-[10px] font-mono text-amber uppercase tracking-wider">Demo Mode</p>
+                  <div className="bg-violet/10 border border-violet/30 px-3 py-3 space-y-2">
+                    <p className="text-[10px] font-mono text-violet uppercase tracking-wider">Demo Mode</p>
                     {devNote && <p className="text-xs text-ink/70">{devNote}</p>}
                     <a
                       href={devLink}

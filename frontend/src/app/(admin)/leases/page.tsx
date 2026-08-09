@@ -38,13 +38,13 @@ const STATUS_VARIANT: Record<OrderStatus, 'muted' | 'warning' | 'active' | 'dest
   CANCELLED:     'destructive',
 };
 
-const STATUS_ACCENT: Record<OrderStatus, 'teal' | 'amber' | 'rust' | 'violet' | 'default'> = {
-  CONFIRMED:     'amber',
-  INVOICED:      'amber',
-  PICKED_UP:     'teal',
+const STATUS_ACCENT: Record<OrderStatus, 'emerald' | 'violet' | 'crimson' | 'violet' | 'default'> = {
+  CONFIRMED:     'violet',
+  INVOICED:      'violet',
+  PICKED_UP:     'emerald',
   RETURNED:      'default',
-  LATE_RETURNED: 'rust',
-  CANCELLED:     'rust',
+  LATE_RETURNED: 'crimson',
+  CANCELLED:     'crimson',
 };
 
 const STATUS_ICON: Record<OrderStatus, React.ElementType> = {
@@ -174,7 +174,7 @@ export default function LeasesPage() {
     cols.push({
       key: 'CANCELLED',
       label: 'Cancelled',
-      accent: 'rust' as const,
+      accent: 'crimson' as const,
       items: all.filter((o) => o.status === 'CANCELLED'),
     });
     return cols;
@@ -186,7 +186,7 @@ export default function LeasesPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-            <ClipboardCheck className="w-6 h-6 text-teal" />
+            <ClipboardCheck className="w-6 h-6 text-emerald" />
             Order Pipeline
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -224,7 +224,7 @@ export default function LeasesPage() {
 
       {/* Error */}
       {error && (
-        <div className="surface p-4 text-sm text-rust border-rust/20 bg-rust/5">{error}</div>
+        <div className="surface p-4 text-sm text-crimson border-crimson/20 bg-crimson/5">{error}</div>
       )}
 
       {viewMode === 'kanban' ? (

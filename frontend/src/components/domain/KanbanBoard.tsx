@@ -25,7 +25,7 @@ export interface KanbanColumn<T> {
   key: string;
   label: string;
   items: T[];
-  accent?: 'teal' | 'amber' | 'rust' | 'violet' | 'default';
+  accent?: 'emerald' | 'violet' | 'crimson' | 'violet' | 'default';
 }
 
 export interface KanbanBoardProps<T> {
@@ -35,10 +35,9 @@ export interface KanbanBoardProps<T> {
 }
 
 const ACCENT_CLASSES: Record<string, string> = {
-  teal:    'border-teal/30 text-teal',
-  amber:   'border-amber/30 text-amber',
-  rust:    'border-rust/30 text-rust',
-  violet:  'border-violet/30 text-violet',
+  emerald:    'border-emerald/30 text-emerald',
+  violet:   'border-violet/30 text-violet',
+  crimson:    'border-crimson/30 text-crimson',
   default: 'border-border text-muted-foreground',
 };
 

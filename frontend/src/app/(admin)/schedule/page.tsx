@@ -85,12 +85,12 @@ function DayDetailModal({
       <div className="space-y-5">
         {pickups.length > 0 && (
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-teal mb-2 flex items-center gap-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-emerald mb-2 flex items-center gap-1.5">
               <Truck className="w-3.5 h-3.5" /> Pickups ({pickups.length})
             </p>
             <div className="space-y-2">
               {pickups.map((p) => (
-                <div key={p.id} className="surface p-3 border border-teal/20">
+                <div key={p.id} className="surface p-3 border border-emerald/20">
                   <div className="flex justify-between items-start">
                     <span className="font-mono text-xs font-semibold">{p.orderNo}</span>
                     <span className="text-[10px] text-muted-foreground">{p.status}</span>
@@ -105,16 +105,16 @@ function DayDetailModal({
 
         {returns.length > 0 && (
           <div>
-            <p className="text-xs font-semibold uppercase tracking-wider text-amber mb-2 flex items-center gap-1.5">
+            <p className="text-xs font-semibold uppercase tracking-wider text-violet mb-2 flex items-center gap-1.5">
               <RotateCcw className="w-3.5 h-3.5" /> Returns ({returns.length})
             </p>
             <div className="space-y-2">
               {returns.map((r) => (
-                <div key={r.id} className={`surface p-3 border ${r.isLate ? 'border-rust/30' : 'border-amber/20'}`}>
+                <div key={r.id} className={`surface p-3 border ${r.isLate ? 'border-crimson/30' : 'border-violet/20'}`}>
                   <div className="flex justify-between items-start">
                     <span className="font-mono text-xs font-semibold">{r.orderNo}</span>
                     {r.isLate && (
-                      <span className="text-[10px] text-rust font-medium flex items-center gap-0.5">
+                      <span className="text-[10px] text-crimson font-medium flex items-center gap-0.5">
                         <AlertTriangle className="w-2.5 h-2.5" /> LATE
                       </span>
                     )}
@@ -208,22 +208,22 @@ function CalendarGrid() {
       {/* Legend */}
       <div className="flex items-center gap-4 text-xs text-muted-foreground">
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-teal inline-block" />
+          <span className="w-2.5 h-2.5 rounded-full bg-emerald inline-block" />
           Pickups
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-amber inline-block" />
+          <span className="w-2.5 h-2.5 rounded-full bg-violet inline-block" />
           Returns
         </span>
         <span className="flex items-center gap-1.5">
-          <span className="w-2.5 h-2.5 rounded-full bg-rust inline-block" />
+          <span className="w-2.5 h-2.5 rounded-full bg-crimson inline-block" />
           Late return
         </span>
       </div>
 
       {/* Error */}
       {error && (
-        <div className="p-3 border border-rust/20 bg-rust/5 text-sm text-rust flex items-center gap-2">
+        <div className="p-3 border border-crimson/20 bg-crimson/5 text-sm text-crimson flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" /> {error}
         </div>
       )}
@@ -271,23 +271,23 @@ function CalendarGrid() {
                   `}
                 >
                   {/* Day number */}
-                  <div className={`text-xs font-mono font-bold ${isToday ? 'text-teal' : 'text-foreground'} w-fit`}>
+                  <div className={`text-xs font-mono font-bold ${isToday ? 'text-emerald' : 'text-foreground'} w-fit`}>
                     {day}
                     {isToday && (
-                      <span className="ml-1 text-[9px] font-normal text-teal">TODAY</span>
+                      <span className="ml-1 text-[9px] font-normal text-emerald">TODAY</span>
                     )}
                   </div>
 
                   {/* Pills */}
                   {dayPickups.length > 0 && (
-                    <span className="text-[10px] font-mono px-1.5 py-0.5 bg-teal/15 text-teal rounded-full w-fit flex items-center gap-0.5">
+                    <span className="text-[10px] font-mono px-1.5 py-0.5 bg-emerald/15 text-emerald rounded-full w-fit flex items-center gap-0.5">
                       <Truck className="w-2.5 h-2.5" />
                       {dayPickups.length}
                     </span>
                   )}
                   {dayReturns.length > 0 && (
                     <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded-full w-fit flex items-center gap-0.5
-                      ${hasLate ? 'bg-rust/15 text-rust' : 'bg-amber/15 text-amber'}
+                      ${hasLate ? 'bg-crimson/15 text-crimson' : 'bg-violet/15 text-violet'}
                     `}>
                       <RotateCcw className="w-2.5 h-2.5" />
                       {dayReturns.length}
@@ -322,7 +322,7 @@ export default function SchedulePage() {
       {/* Page header */}
       <div>
         <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-          <Truck className="w-6 h-6 text-teal" />
+          <Truck className="w-6 h-6 text-emerald" />
           Rental Schedule
         </h1>
         <p className="text-sm text-muted-foreground mt-0.5">

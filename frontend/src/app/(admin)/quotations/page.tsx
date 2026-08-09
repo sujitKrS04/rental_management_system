@@ -118,9 +118,9 @@ export default function QuotationsPage() {
     const all = quotations ?? [];
     return [
       { key: 'DRAFT',     label: 'Draft',     accent: 'default' as const, items: all.filter((q) => q.status === 'DRAFT') },
-      { key: 'SENT',      label: 'Sent',      accent: 'amber'   as const, items: all.filter((q) => q.status === 'SENT') },
-      { key: 'CONFIRMED', label: 'Confirmed', accent: 'teal'    as const, items: all.filter((q) => q.status === 'CONFIRMED') },
-      { key: 'CANCELLED', label: 'Cancelled', accent: 'rust'    as const, items: all.filter((q) => q.status === 'CANCELLED') },
+      { key: 'SENT',      label: 'Sent',      accent: 'violet'   as const, items: all.filter((q) => q.status === 'SENT') },
+      { key: 'CONFIRMED', label: 'Confirmed', accent: 'emerald'    as const, items: all.filter((q) => q.status === 'CONFIRMED') },
+      { key: 'CANCELLED', label: 'Cancelled', accent: 'crimson'    as const, items: all.filter((q) => q.status === 'CANCELLED') },
     ];
   }, [quotations]);
 
