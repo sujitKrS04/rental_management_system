@@ -250,7 +250,7 @@ function AddLineForm({ variants, periods, onSubmit, submitting, error }: AddLine
       )}
 
       {error && (
-        <p className="text-xs text-rust bg-rust/5 border border-rust/20 px-3 py-2">{error}</p>
+        <p className="text-xs text-crimson bg-crimson/5 border border-crimson/20 px-3 py-2">{error}</p>
       )}
 
       <Button
@@ -289,7 +289,7 @@ function ConfirmForm({ onSubmit, submitting, error }: ConfirmFormProps) {
 
   return (
     <div className="space-y-4">
-      <div className="bg-amber/10 border border-amber/30 p-3 text-xs text-amber rounded">
+      <div className="bg-violet/10 border border-violet/30 p-3 text-xs text-violet rounded">
         <AlertCircle className="inline w-3.5 h-3.5 mr-1" />
         This will create a RentalOrder from the quotation and collect payment. This action cannot be undone.
       </div>
@@ -316,7 +316,7 @@ function ConfirmForm({ onSubmit, submitting, error }: ConfirmFormProps) {
               id={`delivery-${m.toLowerCase()}`}
               onClick={() => setDeliveryMethod(m)}
               className={`px-3 py-2 text-xs border transition-all
-                ${deliveryMethod === m ? 'border-teal bg-teal/5 text-foreground font-medium' : 'border-border text-muted-foreground hover:border-ink/30'}`}
+                ${deliveryMethod === m ? 'border-emerald bg-emerald/5 text-foreground font-medium' : 'border-border text-muted-foreground hover:border-ink/30'}`}
             >
               {m === 'STORE_PICKUP' ? 'Store Pickup' : 'Delivery'}
             </button>
@@ -337,7 +337,7 @@ function ConfirmForm({ onSubmit, submitting, error }: ConfirmFormProps) {
         </div>
       )}
 
-      {error && <p className="text-xs text-rust bg-rust/5 border border-rust/20 px-3 py-2">{error}</p>}
+      {error && <p className="text-xs text-crimson bg-crimson/5 border border-crimson/20 px-3 py-2">{error}</p>}
 
       <Button id="confirm-order-submit" className="w-full" disabled={!canSubmit || submitting} onClick={handleSubmit}>
         {submitting ? <><Loader2 className="w-4 h-4 animate-spin" /> Processing…</> : <><CheckCircle2 className="w-4 h-4" /> Confirm & Create Order</>}
@@ -478,7 +478,7 @@ export default function QuotationDetailPage() {
       cell: (row) => quotation?.status !== 'CONFIRMED' && quotation?.status !== 'CANCELLED' ? (
         <button
           id={`remove-line-${row.id}`}
-          className="text-rust/50 hover:text-rust transition-colors p-1"
+          className="text-crimson/50 hover:text-crimson transition-colors p-1"
           onClick={(e) => { e.stopPropagation(); handleRemoveLine(row.id); }}
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -583,7 +583,7 @@ export default function QuotationDetailPage() {
               </Button>
             )}
             {isEditable && (
-              <Button id="cancel-quotation-btn" variant="ghost" size="sm" className="text-rust hover:bg-rust/10 hover:text-rust" onClick={handleCancel}>
+              <Button id="cancel-quotation-btn" variant="ghost" size="sm" className="text-crimson hover:bg-crimson/10 hover:text-crimson" onClick={handleCancel}>
                 <XCircle className="w-3.5 h-3.5" />
                 Cancel
               </Button>
@@ -595,7 +595,7 @@ export default function QuotationDetailPage() {
         <div className="space-y-3">
           <div className="flex items-center justify-between">
             <h2 className="font-display font-semibold flex items-center gap-2">
-              <Package className="w-4 h-4 text-teal" />
+              <Package className="w-4 h-4 text-emerald" />
               Rental Lines
             </h2>
             {isEditable && (

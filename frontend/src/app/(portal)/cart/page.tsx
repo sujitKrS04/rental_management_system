@@ -35,14 +35,14 @@ export default function CartPage() {
     <div className="space-y-6">
       <div className="flex items-center justify-between gap-4">
         <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-          <ShoppingCart className="w-6 h-6 text-teal" />
+          <ShoppingCart className="w-6 h-6 text-emerald" />
           Cart ({items.length} {items.length === 1 ? 'item' : 'items'})
         </h1>
         <Button
           id="clear-cart-btn"
           variant="ghost"
           size="sm"
-          className="text-rust hover:text-rust hover:bg-rust/10 text-xs"
+          className="text-crimson hover:text-crimson hover:bg-crimson/10 text-xs"
           onClick={clearCart}
         >
           <Trash2 className="w-3.5 h-3.5" />
@@ -103,7 +103,7 @@ export default function CartPage() {
                   </button>
                   <button
                     id={`remove-${item.key}`}
-                    className="w-6 h-6 flex items-center justify-center text-rust/60 hover:text-rust transition-colors ml-1"
+                    className="w-6 h-6 flex items-center justify-center text-crimson/60 hover:text-crimson transition-colors ml-1"
                     onClick={() => removeItem(item.key)}
                   >
                     <Trash2 className="w-3 h-3" />

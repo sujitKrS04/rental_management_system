@@ -9,11 +9,11 @@ import { cn } from "@/lib/utils";
  * Variants:
  *   default    → ink bg, paper text (primary action)
  *   secondary  → paper bg, ink text, ink border
- *   destructive→ rust bg, paper text
+ *   destructive→ crimson bg, paper text
  *   outline    → transparent bg, ink border
  *   ghost      → transparent bg, ink text
- *   amber      → amber bg, ink text (highlight / CTA)
- *   teal       → teal bg, paper text (confirm / success)
+ *   violet      → violet bg, ink text (highlight / CTA)
+ *   emerald       → emerald bg, paper text (confirm / success)
  *
  * Sizes:
  *   sm | default | lg | icon
@@ -41,15 +41,15 @@ const buttonVariants = cva(
         secondary:
           "bg-paper text-ink hover:bg-[#e0e0da] active:bg-[#d4d4ce] border-border",
         destructive:
-          "bg-rust text-paper hover:bg-[#a83831] active:bg-[#8c2b25] border-rust",
+          "bg-crimson text-paper hover:bg-[#a83831] active:bg-[#8c2b25] border-crimson",
         outline:
           "bg-transparent text-ink border-border hover:bg-secondary active:bg-muted",
         ghost:
           "bg-transparent text-ink border-transparent hover:bg-secondary active:bg-muted",
-        amber:
-          "bg-amber text-ink hover:bg-[#d08e2d] active:bg-[#b87c22] border-amber",
-        teal:
-          "bg-teal text-paper hover:bg-[#18594f] active:bg-[#124840] border-teal",
+        violet:
+          "bg-violet text-ink hover:bg-[#d08e2d] active:bg-[#b87c22] border-violet",
+        emerald:
+          "bg-emerald text-paper hover:bg-[#18594f] active:bg-[#124840] border-emerald",
       },
       size: {
         default: "h-9 px-4 py-2",

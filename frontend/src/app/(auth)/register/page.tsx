@@ -77,7 +77,7 @@ export default function RegisterPage() {
             <br />
             journey
             <br />
-            <span className="text-teal">starts here.</span>
+            <span className="text-emerald">starts here.</span>
           </h2>
           <p className="text-paper/35 text-sm leading-relaxed max-w-xs">
             Browse our catalog, select rental periods, pay securely and track
@@ -85,8 +85,8 @@ export default function RegisterPage() {
           </p>
         </div>
 
-        <p className="relative z-10 font-mono text-[11px] text-paper/20 tracking-widest">
-          ODOO × ADAMAS 2026 &nbsp;/&nbsp; HACKATHON
+        <p className="relative z-10 font-mono text-[11px] text-paper/20 tracking-widest uppercase">
+          RMS PLATFORM &nbsp;/&nbsp; ENTERPRISE EDITION
         </p>
       </div>
 
@@ -98,10 +98,10 @@ export default function RegisterPage() {
             <span className="font-display font-semibold text-paper text-sm">RMS</span>
           </div>
 
-          {/* Ticket card — teal stub variant for register */}
+          {/* Ticket card — emerald stub variant for register */}
           <div className="relative flex shadow-2xl">
             {/* Stub */}
-            <div className="w-10 flex-shrink-0 bg-teal flex flex-col items-center justify-between py-6 px-1">
+            <div className="w-10 flex-shrink-0 bg-emerald flex flex-col items-center justify-between py-6 px-1">
               <span
                 className="font-display font-black text-paper text-[9px] tracking-[0.2em] uppercase"
                 style={{ writingMode: 'vertical-lr', transform: 'rotate(180deg)' }}
@@ -146,7 +146,7 @@ export default function RegisterPage() {
                       type="text"
                       autoComplete="given-name"
                       placeholder="Priya"
-                      className="w-full border border-ink/15 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal transition-colors"
+                      className="w-full border border-ink/15 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:border-emerald focus:ring-1 focus:ring-emerald transition-colors"
                     />
                   </div>
                   <div className="space-y-1.5">
@@ -159,7 +159,7 @@ export default function RegisterPage() {
                       type="text"
                       autoComplete="family-name"
                       placeholder="Sharma"
-                      className="w-full border border-ink/15 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal transition-colors"
+                      className="w-full border border-ink/15 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:border-emerald focus:ring-1 focus:ring-emerald transition-colors"
                     />
                   </div>
                 </div>
@@ -174,7 +174,7 @@ export default function RegisterPage() {
                     type="email"
                     autoComplete="email"
                     placeholder="you@example.com"
-                    className="w-full border border-ink/15 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal transition-colors"
+                    className="w-full border border-ink/15 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:border-emerald focus:ring-1 focus:ring-emerald transition-colors"
                   />
                 </div>
 
@@ -188,12 +188,12 @@ export default function RegisterPage() {
                     type="password"
                     autoComplete="new-password"
                     placeholder="Min. 8 chars, 1 uppercase, 1 number"
-                    className="w-full border border-ink/15 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal transition-colors"
+                    className="w-full border border-ink/15 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:border-emerald focus:ring-1 focus:ring-emerald transition-colors"
                   />
                 </div>
 
                 {displayError && (
-                  <div role="alert" className="border-l-2 border-rust bg-rust/5 px-3 py-2 text-xs text-rust font-medium">
+                  <div role="alert" className="border-l-2 border-crimson bg-crimson/5 px-3 py-2 text-xs text-crimson font-medium">
                     {displayError}
                   </div>
                 )}
@@ -202,7 +202,7 @@ export default function RegisterPage() {
                   id="register-submit-btn"
                   type="submit"
                   disabled={isLoading}
-                  className="relative w-full bg-teal text-paper font-medium py-3 text-sm hover:bg-teal/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed mt-1"
+                  className="relative w-full bg-emerald text-paper font-medium py-3 text-sm hover:bg-emerald/90 transition-colors disabled:opacity-60 disabled:cursor-not-allowed mt-1"
                 >
                   <span className="absolute left-0 top-1/2 -translate-y-1/2 -translate-x-1/2 w-3 h-3 rounded-full bg-paper" />
                   {isLoading ? 'Creating account…' : 'Create Account'}
@@ -210,7 +210,7 @@ export default function RegisterPage() {
 
                 <p className="text-center text-xs text-text-muted pt-1">
                   Already have an account?{' '}
-                  <Link href="/login" className="text-teal font-medium hover:underline">
+                  <Link href="/login" className="text-emerald font-medium hover:underline">
                     Sign in
                   </Link>
                 </p>
@@ -230,7 +230,7 @@ export default function RegisterPage() {
 function TicketLogoMark() {
   return (
     <div className="flex items-center">
-      <div className="w-6 h-8 bg-amber flex items-center justify-center">
+      <div className="w-6 h-8 bg-violet flex items-center justify-center">
         <span
           className="font-display font-black text-ink text-[8px] tracking-wider"
           style={{ writingMode: 'vertical-lr', transform: 'rotate(180deg)' }}

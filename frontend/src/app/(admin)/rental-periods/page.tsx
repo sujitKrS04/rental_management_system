@@ -86,7 +86,7 @@ function buildColumns(
             id={`delete-rp-${row.id}`}
             size="icon-sm"
             variant="ghost"
-            className="text-rust hover:text-rust hover:bg-rust/10"
+            className="text-crimson hover:text-crimson hover:bg-crimson/10"
             onClick={(e) => { e.stopPropagation(); onDelete(row); }}
           >
             <Trash2 />
@@ -173,7 +173,7 @@ export default function RentalPeriodsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-          <CalendarDays className="w-6 h-6 text-teal" />
+          <CalendarDays className="w-6 h-6 text-emerald" />
           Rental Periods
         </h1>
         <p className="text-sm text-muted-foreground mt-0.5">

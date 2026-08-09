@@ -11,9 +11,9 @@ import { cn } from "@/lib/utils";
  *
  * Variants map to domain statuses:
  *   default     → ink (neutral / info)
- *   active      → teal (active lease, occupied unit, completed payment)
- *   warning     → amber (pending, draft, reserved)
- *   destructive → rust (terminated, failed, overdue)
+ *   active      → emerald (active lease, occupied unit, completed payment)
+ *   warning     → violet (pending, draft, reserved)
+ *   destructive → crimson (terminated, failed, overdue)
  *   muted       → muted bg (expired, maintenance)
  *   outline     → transparent with ink border
  */
@@ -33,11 +33,11 @@ const badgeVariants = cva(
         default:
           "bg-ink text-paper border-ink",
         active:
-          "bg-teal/15 text-teal border-teal/40 font-semibold",
+          "bg-emerald/15 text-emerald border-emerald/40 font-semibold",
         warning:
-          "bg-amber/15 text-amber-700 border-amber/40 font-semibold dark:text-amber-400",
+          "bg-violet/15 text-violet-700 border-violet/40 font-semibold dark:text-violet-400",
         destructive:
-          "bg-rust/15 text-rust border-rust/40 font-semibold",
+          "bg-crimson/15 text-crimson border-crimson/40 font-semibold",
         muted:
           "bg-muted text-muted-foreground border-border",
         info:

@@ -102,7 +102,7 @@ export const authApi = {
     apiRequest<{ data: { user: unknown; accessToken: string } }>('/auth/login', { method: 'POST', body, skipAuth: true }),
 
   logout: () =>
-    apiRequest<{ data: null }>('/auth/logout', { method: 'POST' }),
+    apiRequest<{ data: null }>('/auth/logout', { method: 'POST', skipAuth: true }),
 
   me: () =>
     apiRequest<{ data: { user: unknown } }>('/auth/me'),

@@ -17,7 +17,7 @@ export default function MyOrdersPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-          <ClipboardList className="w-6 h-6 text-teal" />
+          <ClipboardList className="w-6 h-6 text-emerald" />
           My Orders
         </h1>
         <p className="text-sm text-muted-foreground mt-0.5">
@@ -34,7 +34,7 @@ export default function MyOrdersPage() {
       )}
 
       {error && (
-        <div className="surface p-4 text-sm text-rust border-rust/20 bg-rust/5">{error}</div>
+        <div className="surface p-4 text-sm text-crimson border-crimson/20 bg-crimson/5">{error}</div>
       )}
 
       {!loading && orders && orders.length === 0 && (

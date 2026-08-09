@@ -73,7 +73,7 @@ export default function NewQuotationPage() {
           Back to Quotations
         </button>
         <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-          <ClipboardList className="w-6 h-6 text-teal" />
+          <ClipboardList className="w-6 h-6 text-emerald" />
           New Quotation
         </h1>
         <p className="text-sm text-muted-foreground mt-0.5">
@@ -107,7 +107,7 @@ export default function NewQuotationPage() {
                     setCustomerSearch(`${c.firstName} ${c.lastName}`);
                   }}
                 >
-                  <div className="w-7 h-7 bg-teal/10 text-teal flex items-center justify-center text-xs font-bold shrink-0">
+                  <div className="w-7 h-7 bg-emerald/10 text-emerald flex items-center justify-center text-xs font-bold shrink-0">
                     {c.firstName[0]}{c.lastName[0]}
                   </div>
                   <div className="min-w-0">
@@ -122,7 +122,7 @@ export default function NewQuotationPage() {
             <p className="text-xs text-muted-foreground px-1">No portal users found matching &ldquo;{customerSearch}&rdquo;</p>
           )}
           {selectedCustomer && (
-            <p className="text-xs text-teal font-medium px-1">
+            <p className="text-xs text-emerald font-medium px-1">
               ✓ {selectedCustomer.firstName} {selectedCustomer.lastName} — {selectedCustomer.email}
             </p>
           )}
@@ -156,7 +156,7 @@ export default function NewQuotationPage() {
         </FormField>
 
         {error && (
-          <p className="text-xs text-rust bg-rust/5 border border-rust/20 px-3 py-2">{error}</p>
+          <p className="text-xs text-crimson bg-crimson/5 border border-crimson/20 px-3 py-2">{error}</p>
         )}
 
         <Button

@@ -11,5 +11,5 @@ authRouter.post('/login',    (req, res, next) => controller.login(req, res, next
 authRouter.post('/refresh',  (req, res, next) => controller.refresh(req, res, next));
 
 // Authenticated routes
-authRouter.post('/logout', authenticate, (req, res, next) => controller.logout(req, res, next));
+authRouter.post('/logout',             (req, res, next) => controller.logout(req, res, next)); // no authenticate — only reads the refresh cookie
 authRouter.get('/me',      authenticate, (req, res, next) => controller.me(req, res, next));

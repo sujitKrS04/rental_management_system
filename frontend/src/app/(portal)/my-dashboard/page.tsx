@@ -17,15 +17,15 @@ function StatCard({
   label,
   value,
   sub,
-  accent = 'teal',
+  accent = 'emerald',
 }: {
   icon: React.ElementType;
   label: string;
   value: string;
   sub?: string;
-  accent?: 'teal' | 'amber' | 'rust';
+  accent?: 'emerald' | 'violet' | 'crimson';
 }) {
-  const accentClass = { teal: 'text-teal', amber: 'text-amber', rust: 'text-rust' }[accent];
+  const accentClass = { emerald: 'text-emerald', violet: 'text-violet', crimson: 'text-crimson' }[accent];
   return (
     <div className="surface p-5 flex items-start gap-4">
       <div className={`w-9 h-9 bg-ink/5 flex items-center justify-center shrink-0 ${accentClass}`}>
@@ -62,7 +62,7 @@ export default function PortalDashboardPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-            <LayoutDashboard className="w-6 h-6 text-teal" />
+            <LayoutDashboard className="w-6 h-6 text-emerald" />
             Welcome back{user?.firstName ? `, ${user.firstName}` : ''}
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -93,21 +93,21 @@ export default function PortalDashboardPage() {
             label="Total Orders"
             value={String(totalOrders)}
             sub="all time"
-            accent="teal"
+            accent="emerald"
           />
           <StatCard
             icon={Clock}
             label="Active Rentals"
             value={String(activeRentals)}
             sub="currently out"
-            accent="amber"
+            accent="violet"
           />
           <StatCard
             icon={CheckCircle2}
             label="Total Spent"
             value={fmtCurrency(totalSpent)}
             sub="rental + GST"
-            accent="teal"
+            accent="emerald"
           />
         </div>
       )}
@@ -119,7 +119,7 @@ export default function PortalDashboardPage() {
           {totalOrders > 3 && (
             <button
               onClick={() => router.push('/my-orders')}
-              className="flex items-center gap-1 text-sm text-teal hover:underline"
+              className="flex items-center gap-1 text-sm text-emerald hover:underline"
             >
               View all
               <ArrowRight className="w-3.5 h-3.5" />

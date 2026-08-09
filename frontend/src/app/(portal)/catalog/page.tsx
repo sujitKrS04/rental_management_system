@@ -36,7 +36,7 @@ export default function CatalogPage() {
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-            <Package className="w-6 h-6 text-teal" />
+            <Package className="w-6 h-6 text-emerald" />
             Rental Catalog
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -63,7 +63,7 @@ export default function CatalogPage() {
 
       {/* Error */}
       {error && (
-        <div className="surface p-4 border-rust/20 bg-rust/5 text-sm text-rust">
+        <div className="surface p-4 border-crimson/20 bg-crimson/5 text-sm text-crimson">
           {error}
         </div>
       )}

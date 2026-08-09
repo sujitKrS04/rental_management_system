@@ -65,17 +65,17 @@ const STATUS_MAP: Record<RentalOrderStatus, StatusConfig> = {
   CONFIRMED: {
     label: 'Confirmed',
     icon: CheckCircle2,
-    className: 'bg-amber/15 text-amber border-amber/30',
+    className: 'bg-violet/15 text-violet border-violet/30',
   },
   INVOICED: {
     label: 'Invoiced',
     icon: PackageCheck,
-    className: 'bg-teal/10 text-teal border-teal/30',
+    className: 'bg-emerald/10 text-emerald border-emerald/30',
   },
   PICKED_UP: {
     label: 'Active',
     icon: Clock,
-    className: 'bg-teal/15 text-teal border-teal/40',
+    className: 'bg-emerald/15 text-emerald border-emerald/40',
   },
   RETURNED: {
     label: 'Returned',
@@ -85,7 +85,7 @@ const STATUS_MAP: Record<RentalOrderStatus, StatusConfig> = {
   LATE_RETURNED: {
     label: 'Late Return',
     icon: AlertCircle,
-    className: 'bg-rust/10 text-rust border-rust/30',
+    className: 'bg-crimson/10 text-crimson border-crimson/30',
   },
   CANCELLED: {
     label: 'Cancelled',
@@ -147,7 +147,7 @@ export function OrderCard({ order, compact = false, onClick, className }: OrderC
         </span>
         {/* Active-rental pulse */}
         {order.status === 'PICKED_UP' && (
-          <span className="absolute top-2 right-1.5 w-1.5 h-1.5 rounded-full bg-teal animate-pulse" />
+          <span className="absolute top-2 right-1.5 w-1.5 h-1.5 rounded-full bg-emerald animate-pulse" />
         )}
       </div>
 

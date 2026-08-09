@@ -118,7 +118,7 @@ export default function QuotationsPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-            <ClipboardList className="w-6 h-6 text-teal" />
+            <ClipboardList className="w-6 h-6 text-emerald" />
             Quotations
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -165,7 +165,7 @@ export default function QuotationsPage() {
 
       {/* Error */}
       {error && (
-        <div className="surface p-4 text-sm text-rust border-rust/20 bg-rust/5">{error}</div>
+        <div className="surface p-4 text-sm text-crimson border-crimson/20 bg-crimson/5">{error}</div>
       )}
 
       {/* DataTable — reusing Phase 3 shared component */}

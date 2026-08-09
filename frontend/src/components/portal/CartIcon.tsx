@@ -16,7 +16,7 @@ export function CartIcon() {
     >
       <ShoppingCart className="w-4 h-4" strokeWidth={1.75} />
       {totalItems > 0 && (
-        <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 bg-amber text-ink
+        <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 bg-violet text-ink
                          text-[9px] font-bold font-mono flex items-center justify-center px-0.5">
           {totalItems > 99 ? '99+' : totalItems}
         </span>

@@ -245,7 +245,7 @@ async function main() {
 
   const promoPriceList = await prisma.priceList.create({
     data: {
-      name: 'Hackathon Week Promo',
+      name: 'Summer Special Promo',
       isDefault: false,
       validFrom: new Date('2026-08-08'),
       validTo: new Date('2026-08-15'),
@@ -285,7 +285,7 @@ async function main() {
     });
   }
   console.log('  ✓ Default pricelist (all variants × 3 periods)');
-  console.log('  ✓ Hackathon Week Promo pricelist (20% off, Aug 8–15, daily + weekly)');
+  console.log('  ✓ Summer Special Promo pricelist (20% off, Aug 8–15, daily + weekly)');
 
   // ── 7. LATE FEE RULES ────────────────────────────────────────────────────────
   console.log('\n⏰ Creating late fee rules...');

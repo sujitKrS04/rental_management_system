@@ -44,7 +44,7 @@ export function EmptyState({
 
       {/* Icon with ticket stub background */}
       <div className="w-12 h-12 rounded-sm bg-paper border border-border flex items-center justify-center mb-4 text-ink shadow-sm">
-        <Icon className="w-6 h-6 stroke-[1.5] text-amber" />
+        <Icon className="w-6 h-6 stroke-[1.5] text-violet" />
       </div>
 
       {/* Text content */}

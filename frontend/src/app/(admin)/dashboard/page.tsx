@@ -48,21 +48,21 @@ function fmtDate(iso: string) {
 }
 
 const STATUS_META: Record<string, { label: string; dot: string }> = {
-  CONFIRMED:     { label: 'Confirmed',     dot: 'bg-teal' },
-  INVOICED:      { label: 'Invoiced',      dot: 'bg-teal/60' },
-  PICKED_UP:     { label: 'Picked Up',     dot: 'bg-amber' },
+  CONFIRMED:     { label: 'Confirmed',     dot: 'bg-emerald' },
+  INVOICED:      { label: 'Invoiced',      dot: 'bg-emerald/60' },
+  PICKED_UP:     { label: 'Picked Up',     dot: 'bg-violet' },
   RETURNED:      { label: 'Returned',      dot: 'bg-ink/30' },
-  LATE_RETURNED: { label: 'Late Return',   dot: 'bg-rust' },
-  CANCELLED:     { label: 'Cancelled',     dot: 'bg-rust/40' },
+  LATE_RETURNED: { label: 'Late Return',   dot: 'bg-crimson' },
+  CANCELLED:     { label: 'Cancelled',     dot: 'bg-crimson/40' },
 };
 
 const STATUS_BAR_COLORS: Record<string, string> = {
-  CONFIRMED:     'bg-teal',
-  INVOICED:      'bg-teal/50',
-  PICKED_UP:     'bg-amber',
+  CONFIRMED:     'bg-emerald',
+  INVOICED:      'bg-emerald/50',
+  PICKED_UP:     'bg-violet',
   RETURNED:      'bg-ink/20',
-  LATE_RETURNED: 'bg-rust',
-  CANCELLED:     'bg-rust/30',
+  LATE_RETURNED: 'bg-crimson',
+  CANCELLED:     'bg-crimson/30',
 };
 
 // ── Stagger hook ───────────────────────────────────────────────────────────────
@@ -102,7 +102,7 @@ interface WidgetProps {
   value: string | number;
   sub?: string;
   icon: React.ElementType;
-  /** Only the Overdue widget gets the rust accent. Everything else is neutral. */
+  /** Only the Overdue widget gets the crimson accent. Everything else is neutral. */
   isAlert?: boolean;
   href?: string;
 }
@@ -114,16 +114,16 @@ function Widget({ idx, visible, label, value, sub, icon: Icon, isAlert = false, 
         surface p-5 flex flex-col gap-4 group
         transition-all duration-500 ease-out
         ${visible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-4'}
-        ${isAlert ? 'border-rust/30 bg-rust/[0.03]' : 'hover:border-ink/20'}
+        ${isAlert ? 'border-crimson/30 bg-crimson/[0.03]' : 'hover:border-ink/20'}
         ${href ? 'cursor-pointer' : ''}
       `}
       style={{ transitionDelay: `${idx * 100}ms` }}
     >
       {/* Icon row */}
       <div className="flex items-start justify-between">
-        <div className={`w-9 h-9 flex items-center justify-center shrink-0 ${isAlert ? 'bg-rust/10' : 'bg-ink/5'}`}>
+        <div className={`w-9 h-9 flex items-center justify-center shrink-0 ${isAlert ? 'bg-crimson/10' : 'bg-ink/5'}`}>
           <Icon
-            className={`w-4 h-4 ${isAlert ? 'text-rust' : 'text-foreground/50'}`}
+            className={`w-4 h-4 ${isAlert ? 'text-crimson' : 'text-foreground/50'}`}
             strokeWidth={1.5}
           />
         </div>
@@ -135,7 +135,7 @@ function Widget({ idx, visible, label, value, sub, icon: Icon, isAlert = false, 
       {/* Value */}
       <div>
         <p className={`font-mono text-3xl font-bold tabular-nums tracking-tight leading-none
-          ${isAlert ? 'text-rust' : 'text-foreground'}`}>
+          ${isAlert ? 'text-crimson' : 'text-foreground'}`}>
           {value}
         </p>
         <p className="text-xs text-muted-foreground mt-1.5 font-medium">{label}</p>
@@ -300,10 +300,10 @@ export default function AdminDashboardPage() {
 
   if (error || !metrics) {
     return (
-      <div className="surface border-rust/20 bg-rust/5 p-5 text-sm text-rust flex items-center gap-3">
+      <div className="surface border-crimson/20 bg-crimson/5 p-5 text-sm text-crimson flex items-center gap-3">
         <AlertTriangle className="w-4 h-4 shrink-0" />
         {error ?? 'No data available.'}
-        <button onClick={() => load()} className="ml-auto underline text-xs text-rust/70 hover:text-rust">
+        <button onClick={() => load()} className="ml-auto underline text-xs text-crimson/70 hover:text-crimson">
           Retry
         </button>
       </div>
@@ -374,7 +374,7 @@ export default function AdminDashboardPage() {
             href="/returns"
           />
 
-          {/* Overdue — the ONLY rust-accented widget. Intentional signal, not decoration. */}
+          {/* Overdue — the ONLY crimson-accented widget. Intentional signal, not decoration. */}
           <Widget
             idx={4} visible={visible[4]}
             label="Overdue Rentals"
@@ -467,9 +467,9 @@ export default function AdminDashboardPage() {
             </p>
             <div className="space-y-2.5">
               {[
-                { label: 'Rental Revenue',     value: fmtCurrency(metrics.rentalRevenue),     color: 'text-teal' },
-                { label: 'Deposits Held',       value: fmtCurrency(metrics.depositsHeld),      color: 'text-amber' },
-                { label: 'Late Fee Income',     value: fmtCurrency(metrics.lateFeeCollection), color: 'text-rust' },
+                { label: 'Rental Revenue',     value: fmtCurrency(metrics.rentalRevenue),     color: 'text-emerald' },
+                { label: 'Deposits Held',       value: fmtCurrency(metrics.depositsHeld),      color: 'text-violet' },
+                { label: 'Late Fee Income',     value: fmtCurrency(metrics.lateFeeCollection), color: 'text-crimson' },
               ].map((r) => (
                 <div key={r.label} className="flex items-center justify-between">
                   <span className="text-xs text-muted-foreground">{r.label}</span>

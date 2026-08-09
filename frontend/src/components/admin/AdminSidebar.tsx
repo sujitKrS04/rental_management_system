@@ -60,7 +60,7 @@ export function AdminSidebar() {
       <div className="h-14 flex items-center px-5 border-b border-paper/10 gap-3 shrink-0">
         {/* Ticket logo mark */}
         <div className="flex items-center">
-          <div className="w-5 h-7 bg-amber flex items-center justify-center">
+          <div className="w-5 h-7 bg-violet flex items-center justify-center">
             <span
               className="font-display font-black text-ink text-[7px] tracking-wider"
               style={{ writingMode: 'vertical-lr', transform: 'rotate(180deg)' }}
@@ -72,7 +72,7 @@ export function AdminSidebar() {
           <div className="w-2 h-7 bg-paper/10" />
         </div>
         <span className="font-display font-semibold text-sm text-paper tracking-tight">
-          RMS <span className="text-amber">Admin</span>
+          RMS <span className="text-violet">Admin</span>
         </span>
       </div>
 
@@ -95,7 +95,7 @@ export function AdminSidebar() {
               href={href}
               className={`group flex items-center gap-3 px-3 py-2.5 text-sm rounded-none transition-all
                 ${active
-                  ? 'bg-amber text-ink font-semibold'
+                  ? 'bg-violet text-ink font-semibold'
                   : 'text-paper/60 hover:text-paper hover:bg-paper/5'
                 }`}
             >
@@ -110,7 +110,7 @@ export function AdminSidebar() {
       {/* User footer */}
       <div className="border-t border-paper/10 px-3 py-4 shrink-0">
         <div className="flex items-center gap-3 px-3 py-2 mb-1">
-          <div className="w-7 h-7 bg-teal flex items-center justify-center text-paper text-xs font-bold shrink-0">
+          <div className="w-7 h-7 bg-emerald flex items-center justify-center text-paper text-xs font-bold shrink-0">
             {user?.firstName?.[0]}{user?.lastName?.[0]}
           </div>
           <div className="min-w-0 flex-1">
@@ -120,7 +120,7 @@ export function AdminSidebar() {
         </div>
         <button
           onClick={logout}
-          className="w-full flex items-center gap-3 px-3 py-2 text-sm text-paper/50 hover:text-rust hover:bg-paper/5 transition-colors"
+          className="w-full flex items-center gap-3 px-3 py-2 text-sm text-paper/50 hover:text-crimson hover:bg-paper/5 transition-colors"
         >
           <LogOut className="w-4 h-4" strokeWidth={1.75} />
           Sign out

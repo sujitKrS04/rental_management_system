@@ -221,13 +221,13 @@ export default function ProductDetailPage() {
                       onClick={() => setSelectedPriceItemId(pi.id)}
                       className={`w-full flex items-center justify-between px-4 py-3 border transition-all text-left
                         ${selected
-                          ? 'border-teal bg-teal/5 text-foreground'
+                          ? 'border-emerald bg-emerald/5 text-foreground'
                           : 'border-border hover:border-ink/30'
                         }`}
                     >
                       <div className="flex items-center gap-2">
                         <div className={`w-3 h-3 border-2 rounded-full shrink-0
-                          ${selected ? 'border-teal bg-teal' : 'border-border'}`} />
+                          ${selected ? 'border-emerald bg-emerald' : 'border-border'}`} />
                         <div>
                           <span className="text-sm font-medium">{pi.rentalPeriod.name}</span>
                           <span className="text-xs text-muted-foreground ml-2">
@@ -236,7 +236,7 @@ export default function ProductDetailPage() {
                         </div>
                       </div>
                       <div className="flex items-center gap-1">
-                        <Tag className="w-3 h-3 text-teal" />
+                        <Tag className="w-3 h-3 text-emerald" />
                         <span className="font-display font-bold text-sm tabular-nums">
                           {fmtCurrency(pi.pricePerUnit)}
                         </span>

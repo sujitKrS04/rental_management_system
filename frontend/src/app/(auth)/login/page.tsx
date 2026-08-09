@@ -77,7 +77,7 @@ export default function LoginPage() {
             <br />
             Every deposit.
             <br />
-            <span className="text-amber">Accounted for.</span>
+            <span className="text-violet">Accounted for.</span>
           </h2>
           <p className="text-paper/35 text-sm leading-relaxed max-w-xs">
             From quotation to return settlement — the complete rental workflow in
@@ -86,8 +86,8 @@ export default function LoginPage() {
         </div>
 
         {/* Bottom footnote */}
-        <p className="relative z-10 font-mono text-[11px] text-paper/20 tracking-widest">
-          ODOO × ADAMAS 2026 &nbsp;/&nbsp; HACKATHON
+        <p className="relative z-10 font-mono text-[11px] text-paper/20 tracking-widest uppercase">
+          RMS PLATFORM &nbsp;/&nbsp; ENTERPRISE EDITION
         </p>
       </div>
 
@@ -103,7 +103,7 @@ export default function LoginPage() {
           {/* Ticket card */}
           <div className="relative flex shadow-2xl">
             {/* Stub */}
-            <div className="w-10 flex-shrink-0 bg-amber flex flex-col items-center justify-between py-6 px-1">
+            <div className="w-10 flex-shrink-0 bg-violet flex flex-col items-center justify-between py-6 px-1">
               <span
                 className="font-display font-black text-ink text-[9px] tracking-[0.2em] uppercase"
                 style={{ writingMode: 'vertical-lr', transform: 'rotate(180deg)' }}
@@ -151,7 +151,7 @@ export default function LoginPage() {
                     type="email"
                     autoComplete="email"
                     placeholder="you@example.com"
-                    className="w-full border border-ink/15 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal transition-colors font-body"
+                    className="w-full border border-ink/15 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:border-emerald focus:ring-1 focus:ring-emerald transition-colors font-body"
                   />
                 </div>
 
@@ -165,14 +165,14 @@ export default function LoginPage() {
                     type="password"
                     autoComplete="current-password"
                     placeholder="••••••••"
-                    className="w-full border border-ink/15 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal transition-colors font-body"
+                    className="w-full border border-ink/15 bg-white px-3 py-2.5 text-sm text-ink placeholder:text-ink/30 focus:outline-none focus:border-emerald focus:ring-1 focus:ring-emerald transition-colors font-body"
                   />
                 </div>
 
                 {displayError && (
                   <div
                     role="alert"
-                    className="border-l-2 border-rust bg-rust/5 px-3 py-2 text-xs text-rust font-medium"
+                    className="border-l-2 border-crimson bg-crimson/5 px-3 py-2 text-xs text-crimson font-medium"
                   >
                     {displayError}
                   </div>
@@ -193,7 +193,7 @@ export default function LoginPage() {
               <div className="mt-6 pt-5 border-t border-ink/8">
                 <p className="text-center text-xs text-text-muted">
                   New to RMS?{' '}
-                  <Link href="/register" className="text-teal font-medium hover:underline">
+                  <Link href="/register" className="text-emerald font-medium hover:underline">
                     Create an account
                   </Link>
                 </p>
@@ -220,7 +220,7 @@ export default function LoginPage() {
 function TicketLogoMark() {
   return (
     <div className="flex items-center">
-      <div className="w-6 h-8 bg-amber flex items-center justify-center rounded-none">
+      <div className="w-6 h-8 bg-violet flex items-center justify-center rounded-none">
         <span
           className="font-display font-black text-ink text-[8px] tracking-wider"
           style={{ writingMode: 'vertical-lr', transform: 'rotate(180deg)' }}

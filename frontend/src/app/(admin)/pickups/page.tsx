@@ -72,18 +72,18 @@ function StatCard({
   label,
   value,
   sub,
-  accent = 'teal',
+  accent = 'emerald',
 }: {
   icon: React.ElementType;
   label: string;
   value: string;
   sub?: string;
-  accent?: 'teal' | 'amber' | 'rust';
+  accent?: 'emerald' | 'violet' | 'crimson';
 }) {
   const accentClass = {
-    teal: 'text-teal',
-    amber: 'text-amber',
-    rust: 'text-rust',
+    emerald: 'text-emerald',
+    violet: 'text-violet',
+    crimson: 'text-crimson',
   }[accent];
 
   return (
@@ -244,7 +244,7 @@ function ConfirmPickupModalForm({
         ) : (
           <div className="surface p-3 space-y-3">
             <BarcodeScanner onScan={handleScan} onClose={() => setShowScanner(false)} />
-            {scanError && <p className="text-xs text-rust bg-rust/5 border border-rust/20 px-3 py-2">{scanError}</p>}
+            {scanError && <p className="text-xs text-crimson bg-crimson/5 border border-crimson/20 px-3 py-2">{scanError}</p>}
           </div>
         )}
 
@@ -258,7 +258,7 @@ function ConfirmPickupModalForm({
               className="w-full flex items-start gap-2.5 text-left p-2 hover:bg-muted/50 rounded transition-colors text-xs"
             >
               {item.isChecked ? (
-                <CheckSquare className="w-4 h-4 text-teal shrink-0 mt-0.5" />
+                <CheckSquare className="w-4 h-4 text-emerald shrink-0 mt-0.5" />
               ) : (
                 <Square className="w-4 h-4 text-muted-foreground shrink-0 mt-0.5" />
               )}
@@ -271,7 +271,7 @@ function ConfirmPickupModalForm({
       </div>
 
       {error && (
-        <p className="text-xs text-rust bg-rust/5 border border-rust/20 px-3 py-2">{error}</p>
+        <p className="text-xs text-crimson bg-crimson/5 border border-crimson/20 px-3 py-2">{error}</p>
       )}
 
       <Button
@@ -441,7 +441,7 @@ export default function PickupsPage() {
           <span className="text-xs text-muted-foreground">
             {row.handledByAdmin !== '—' ? (
               <span className="flex items-center gap-1">
-                <UserCheck className="w-3 h-3 text-teal shrink-0" />
+                <UserCheck className="w-3 h-3 text-emerald shrink-0" />
                 {row.handledByAdmin}
               </span>
             ) : (
@@ -460,7 +460,7 @@ export default function PickupsPage() {
               <Button
                 id={`confirm-pickup-btn-${row.id}`}
                 size="sm"
-                variant="teal"
+                variant="emerald"
                 onClick={(e) => {
                   e.stopPropagation();
                   setSelectedOrder(row.rawOrder);
@@ -472,7 +472,7 @@ export default function PickupsPage() {
                 Confirm Pickup
               </Button>
             ) : (
-              <span className="text-[10px] font-mono text-teal font-medium flex items-center gap-1">
+              <span className="text-[10px] font-mono text-emerald font-medium flex items-center gap-1">
                 <ShieldCheck className="w-3.5 h-3.5" />
                 Confirmed {fmtDate(row.confirmedAt)}
               </span>
@@ -513,7 +513,7 @@ export default function PickupsPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-            <Truck className="w-6 h-6 text-teal" />
+            <Truck className="w-6 h-6 text-emerald" />
             Pickup Schedule & Dispatch
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -521,9 +521,9 @@ export default function PickupsPage() {
           </p>
         </div>
         <div className="flex items-center gap-2">
-          {optimizeError && <span className="text-xs text-rust font-medium">{optimizeError}</span>}
+          {optimizeError && <span className="text-xs text-crimson font-medium">{optimizeError}</span>}
           <Button
-            variant="teal"
+            variant="emerald"
             size="sm"
             onClick={handleOptimizeRoute}
             disabled={optimizeSubmitting || loading}
@@ -545,21 +545,21 @@ export default function PickupsPage() {
           label="Total Scheduled"
           value={String(totalCount)}
           sub="orders in pickup workflow"
-          accent="teal"
+          accent="emerald"
         />
         <StatCard
           icon={Clock}
           label="Pending Handover"
           value={String(pendingCount)}
           sub="awaiting checklist verification"
-          accent="amber"
+          accent="violet"
         />
         <StatCard
           icon={CheckCircle2}
           label="Completed Pickups"
           value={String(completedCount)}
           sub="dispatched to customer"
-          accent="teal"
+          accent="emerald"
         />
       </div>
 
@@ -593,7 +593,7 @@ export default function PickupsPage() {
 
       {/* Error Message */}
       {error && (
-        <div className="surface p-4 text-sm text-rust border-rust/20 bg-rust/5">{error}</div>
+        <div className="surface p-4 text-sm text-crimson border-crimson/20 bg-crimson/5">{error}</div>
       )}
 
       {/* DataTable — Reused Phase 3 Shared Component */}
@@ -636,7 +636,7 @@ export default function PickupsPage() {
           hideFooter
         >
           <div className="space-y-4">
-            <div className="surface p-4 border border-teal/20 bg-teal/5">
+            <div className="surface p-4 border border-emerald/20 bg-emerald/5">
               <p className="text-sm font-medium text-foreground">
                 Nearest-neighbor route calculated for {routeResult.route.length} stops.
               </p>
@@ -648,7 +648,7 @@ export default function PickupsPage() {
             <div className="space-y-2">
               {routeResult.route.map((stop) => (
                 <div key={stop.orderId} className="flex gap-4 p-3 border rounded-sm">
-                  <div className="font-mono font-bold text-teal text-lg w-8 pt-1">
+                  <div className="font-mono font-bold text-emerald text-lg w-8 pt-1">
                     #{stop.position}
                   </div>
                   <div className="flex-1">
@@ -661,7 +661,7 @@ export default function PickupsPage() {
                     </p>
                     <div className="flex items-center gap-3 mt-2 text-[10px] font-mono text-muted-foreground">
                       <span className="flex items-center gap-1">
-                        <MapPin className="w-3 h-3 text-teal" />
+                        <MapPin className="w-3 h-3 text-emerald" />
                         {stop.distanceFromPrevKm > 0
                           ? `+${stop.distanceFromPrevKm} km`
                           : 'Store Origin'}
@@ -689,7 +689,7 @@ export default function PickupsPage() {
                   {routeResult.skipped.map((s) => (
                     <div key={s.orderId} className="flex justify-between p-2 surface border rounded text-xs">
                       <span className="font-mono">{s.orderNo}</span>
-                      <span className="text-rust">{s.reason}</span>
+                      <span className="text-crimson">{s.reason}</span>
                     </div>
                   ))}
                 </div>

@@ -72,13 +72,13 @@ function AddressForm({
           type="checkbox"
           checked={form.isDefault ?? false}
           onChange={(e) => setForm((f) => ({ ...f, isDefault: e.target.checked }))}
-          className="w-3.5 h-3.5 accent-teal"
+          className="w-3.5 h-3.5 accent-emerald"
         />
         <span className="text-foreground/80">Set as default delivery address</span>
       </label>
 
       {error && (
-        <div className="flex items-center gap-2 text-xs text-rust bg-rust/5 border border-rust/20 px-3 py-2">
+        <div className="flex items-center gap-2 text-xs text-crimson bg-crimson/5 border border-crimson/20 px-3 py-2">
           <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
           {error}
         </div>
@@ -117,11 +117,11 @@ function AddressCard({
 }) {
   return (
     <div className={`surface p-4 relative transition-all
-      ${address.isDefault ? 'border-teal/40 bg-teal/[0.02]' : ''}`}>
+      ${address.isDefault ? 'border-emerald/40 bg-emerald/[0.02]' : ''}`}>
       {/* Default badge */}
       {address.isDefault && (
-        <span className="absolute top-3 right-3 flex items-center gap-1 text-[10px] font-bold text-teal bg-teal/10 border border-teal/30 px-2 py-0.5">
-          <Star className="w-2.5 h-2.5 fill-teal" />
+        <span className="absolute top-3 right-3 flex items-center gap-1 text-[10px] font-bold text-emerald bg-emerald/10 border border-emerald/30 px-2 py-0.5">
+          <Star className="w-2.5 h-2.5 fill-emerald" />
           Default
         </span>
       )}
@@ -154,7 +154,7 @@ function AddressCard({
             id={`addr-default-${address.id}`}
             onClick={onSetDefault}
             disabled={settingDefault}
-            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-teal transition-colors disabled:opacity-40"
+            className="flex items-center gap-1 text-xs text-muted-foreground hover:text-emerald transition-colors disabled:opacity-40"
           >
             {settingDefault
               ? <Loader2 className="w-3 h-3 animate-spin" />
@@ -167,7 +167,7 @@ function AddressCard({
           id={`addr-delete-${address.id}`}
           onClick={onDelete}
           disabled={deleting}
-          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-rust transition-colors ml-auto disabled:opacity-40"
+          className="flex items-center gap-1 text-xs text-muted-foreground hover:text-crimson transition-colors ml-auto disabled:opacity-40"
         >
           {deleting
             ? <Loader2 className="w-3 h-3 animate-spin" />
@@ -251,7 +251,7 @@ export default function MyAddressesPage() {
       <div className="flex items-start justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-            <MapPin className="w-6 h-6 text-teal" />
+            <MapPin className="w-6 h-6 text-emerald" />
             My Addresses
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -273,7 +273,7 @@ export default function MyAddressesPage() {
       )}
 
       {error && (
-        <div className="surface p-4 text-sm text-rust border-rust/20 bg-rust/5">{error}</div>
+        <div className="surface p-4 text-sm text-crimson border-crimson/20 bg-crimson/5">{error}</div>
       )}
 
       {!loading && addresses && addresses.length === 0 && (

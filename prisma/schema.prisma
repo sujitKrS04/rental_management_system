@@ -1,7 +1,6 @@
 // ============================================================================
 // Rental Management System — Prisma Schema
-// Derived strictly from the Problem Statement PDF (Odoo x Adamas Hackathon 2026)
-// Every model/field below is traceable to a specific PDF requirement.
+// Every model/field below is traceable to a specific system requirement.
 // ============================================================================
 
 generator client {

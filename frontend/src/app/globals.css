@@ -8,41 +8,37 @@
 /* ── Design Token CSS Custom Properties ──────────────────────────────────── */
 /* All values are verbatim from the spec. Do not modify these root tokens.    */
 :root {
-  /* Brand palette */
-  --color-ink:        #14171C;
-  --color-paper:      #EDEDE7;
-  --color-amber:      #E8A23D;
-  --color-teal:       #1F6F63;
-  --color-rust:       #C1443B;
+  --color-ink:        #16151C;
+  --color-paper:      #EFEDF2;
+  --color-violet:     #6B4E8E;
+  --color-emerald:    #2E7D6B;
+  --color-crimson:    #B4374F;
   --color-text-muted: #6B7280;
 
-  /* Semantic tokens — light mode (ink-on-paper) */
-  --background:             #EDEDE7;  /* paper */
-  --foreground:             #14171C;  /* ink */
-  --border:                 #D4D4CC;
-  --input:                  #D4D4CC;
-  --ring:                   #1F6F63;  /* teal — focus ring */
+  --background:             #EFEDF2;
+  --foreground:             #16151C;
+  --border:                 #D8D5DE;
+  --input:                  #D8D5DE;
+  --ring:                   #6B4E8E;  /* violet — focus ring */
 
-  --card:                   #F5F5F0;
-  --card-foreground:        #14171C;
-
+  --card:                   #F6F4F8;
   --popover:                #FFFFFF;
-  --popover-foreground:     #14171C;
+  --popover-foreground:     #16151C;
 
-  --primary:                #14171C;  /* ink */
-  --primary-foreground:     #EDEDE7;  /* paper */
+  --primary:                #16151C;
+  --primary-foreground:     #EFEDF2;
 
-  --secondary:              #E8E8E2;
-  --secondary-foreground:   #14171C;
+  --secondary:              #E9E7ED;
+  --secondary-foreground:   #16151C;
 
-  --muted:                  #E4E4DE;
-  --muted-foreground:       #6B7280;  /* text-muted */
+  --muted:                  #E5E3E9;
+  --muted-foreground:       #6B7280;
 
-  --accent:                 #E8A23D;  /* amber */
-  --accent-foreground:      #14171C;
+  --accent:                 #6B4E8E;  /* violet */
+  --accent-foreground:      #EFEDF2;
 
-  --destructive:            #C1443B;  /* rust */
-  --destructive-foreground: #EDEDE7;
+  --destructive:            #B4374F;  /* crimson */
+  --destructive-foreground: #EFEDF2;
 
   /* Typography */
   --font-display: "Space Grotesk", sans-serif;
@@ -93,7 +89,7 @@
     font-family: var(--font-mono);
   }
 
-  /* Focus ring — consistent teal, no outline jumble */
+  /* Focus ring — consistent emerald, no outline jumble */
   :focus-visible {
     outline: 2px solid var(--ring);
     outline-offset: 2px;

@@ -83,13 +83,13 @@ export function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps) {
       {!cameraError && (
         <div className="relative border border-border overflow-hidden bg-ink/90">
           <div id={SCANNER_ID} style={{ width: '100%', minHeight: 200 }} />
-          <div className="absolute inset-0 pointer-events-none border-[3px] border-amber/60 m-6" />
+          <div className="absolute inset-0 pointer-events-none border-[3px] border-violet/60 m-6" />
         </div>
       )}
 
       {/* Camera error message */}
       {cameraError && (
-        <div className="flex items-start gap-2 text-xs text-rust bg-rust/5 border border-rust/20 px-3 py-2.5">
+        <div className="flex items-start gap-2 text-xs text-crimson bg-crimson/5 border border-crimson/20 px-3 py-2.5">
           <Camera className="w-3.5 h-3.5 shrink-0 mt-0.5" />
           {cameraError}
         </div>
@@ -122,7 +122,7 @@ export function BarcodeScanner({ onScan, onClose }: BarcodeScannerProps) {
               className="font-mono text-sm"
               autoFocus={!!cameraError}
             />
-            <Button type="submit" size="sm" variant="teal" disabled={!manualCode.trim()}>
+            <Button type="submit" size="sm" variant="emerald" disabled={!manualCode.trim()}>
               Lookup
             </Button>
           </div>

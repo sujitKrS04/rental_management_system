@@ -27,11 +27,11 @@ const TYPE_LABEL: Record<string, string> = {
 };
 
 const STATUS_CONFIG: Record<string, { icon: React.ElementType; className: string; label: string }> = {
-  PAID:               { icon: CheckCircle2, className: 'text-teal',             label: 'Paid' },
-  PENDING:            { icon: Clock,        className: 'text-amber',            label: 'Pending' },
-  REFUNDED:           { icon: RotateCcw,    className: 'text-teal/70',          label: 'Refunded' },
-  PARTIALLY_REFUNDED: { icon: RotateCcw,    className: 'text-amber',            label: 'Part. Refunded' },
-  FAILED:             { icon: XCircle,      className: 'text-rust',             label: 'Failed' },
+  PAID:               { icon: CheckCircle2, className: 'text-emerald',             label: 'Paid' },
+  PENDING:            { icon: Clock,        className: 'text-violet',            label: 'Pending' },
+  REFUNDED:           { icon: RotateCcw,    className: 'text-emerald/70',          label: 'Refunded' },
+  PARTIALLY_REFUNDED: { icon: RotateCcw,    className: 'text-violet',            label: 'Part. Refunded' },
+  FAILED:             { icon: XCircle,      className: 'text-crimson',             label: 'Failed' },
 };
 
 // ── Summary bar ────────────────────────────────────────────────────────────────
@@ -50,9 +50,9 @@ function SummaryBar({ payments }: { payments: PortalPayment[] }) {
   return (
     <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
       {[
-        { label: 'Total Paid (Rentals)', value: fmtCurrency(totalPaid), color: 'text-teal', icon: IndianRupee },
-        { label: 'Security Deposits',    value: fmtCurrency(depositHeld), color: 'text-amber', icon: CreditCard },
-        { label: 'Pending Payments',     value: fmtCurrency(pending),    color: pending > 0 ? 'text-rust' : 'text-muted-foreground', icon: Clock },
+        { label: 'Total Paid (Rentals)', value: fmtCurrency(totalPaid), color: 'text-emerald', icon: IndianRupee },
+        { label: 'Security Deposits',    value: fmtCurrency(depositHeld), color: 'text-violet', icon: CreditCard },
+        { label: 'Pending Payments',     value: fmtCurrency(pending),    color: pending > 0 ? 'text-crimson' : 'text-muted-foreground', icon: Clock },
       ].map(({ label, value, color, icon: Icon }) => (
         <div key={label} className="surface p-4 flex items-start gap-3">
           <div className={`w-8 h-8 bg-ink/5 flex items-center justify-center shrink-0 ${color}`}>
@@ -119,7 +119,7 @@ export default function MyPaymentsPage() {
     <div className="space-y-6 max-w-2xl">
       <div>
         <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-          <CreditCard className="w-6 h-6 text-teal" />
+          <CreditCard className="w-6 h-6 text-emerald" />
           My Payments
         </h1>
         <p className="text-sm text-muted-foreground mt-0.5">
@@ -137,7 +137,7 @@ export default function MyPaymentsPage() {
       )}
 
       {error && (
-        <div className="surface p-4 text-sm text-rust border-rust/20 bg-rust/5 flex items-center gap-2">
+        <div className="surface p-4 text-sm text-crimson border-crimson/20 bg-crimson/5 flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           {error}
         </div>

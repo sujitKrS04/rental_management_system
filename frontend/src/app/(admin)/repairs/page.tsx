@@ -28,9 +28,9 @@ function MaintenanceSuggestionsPanel() {
   );
 
   return (
-    <div className="surface p-5 border border-amber/20 bg-amber/5">
+    <div className="surface p-5 border border-violet/20 bg-violet/5">
       <div className="flex items-center gap-2 mb-4">
-        <Brain className="w-4 h-4 text-amber" />
+        <Brain className="w-4 h-4 text-violet" />
         <h2 className="font-display font-semibold text-sm">Predictive Maintenance Suggestions</h2>
         <span className="text-[10px] font-mono text-muted-foreground ml-auto">
           Rule-based risk scoring · 90-day window
@@ -45,7 +45,7 @@ function MaintenanceSuggestionsPanel() {
       )}
 
       {error && !loading && (
-        <p className="text-sm text-rust flex items-center gap-1.5">
+        <p className="text-sm text-crimson flex items-center gap-1.5">
           <AlertTriangle className="w-3.5 h-3.5" /> {error}
         </p>
       )}
@@ -67,8 +67,8 @@ function MaintenanceSuggestionsPanel() {
                   key={s.variantId}
                   className={`p-3.5 border rounded-sm space-y-2 ${
                     s.riskLevel === 'HIGH'
-                      ? 'border-rust/30 bg-rust/5'
-                      : 'border-amber/20 bg-amber/5'
+                      ? 'border-crimson/30 bg-crimson/5'
+                      : 'border-violet/20 bg-violet/5'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
@@ -91,13 +91,13 @@ function MaintenanceSuggestionsPanel() {
                         <TrendingUp className="w-3 h-3" /> Damage rate
                       </span>
                       <span className={`font-mono font-bold ${
-                        s.riskLevel === 'HIGH' ? 'text-rust' : 'text-amber'
+                        s.riskLevel === 'HIGH' ? 'text-crimson' : 'text-violet'
                       }`}>{s.damageRatePct}</span>
                     </div>
                     <div className="h-1.5 bg-border rounded-full overflow-hidden">
                       <div
                         className={`h-full rounded-full transition-all ${
-                          s.riskLevel === 'HIGH' ? 'bg-rust' : 'bg-amber'
+                          s.riskLevel === 'HIGH' ? 'bg-crimson' : 'bg-violet'
                         }`}
                         style={{ width: `${Math.min(s.damageRate * 100, 100)}%` }}
                       />
@@ -226,13 +226,13 @@ function UpdateRepairModal({
       )}
 
       {error && (
-        <p className="text-xs text-rust bg-rust/5 border border-rust/20 px-3 py-2">{error}</p>
+        <p className="text-xs text-crimson bg-crimson/5 border border-crimson/20 px-3 py-2">{error}</p>
       )}
 
       <Button
         id="update-repair-submit"
         className="w-full"
-        variant="teal"
+        variant="emerald"
         disabled={submitting}
         onClick={() => onConfirm({ status: nextStatus, note: note.trim() || undefined })}
       >
@@ -328,7 +328,7 @@ export default function RepairsPage() {
       id: 'damage',
       header: 'Damage',
       cell: (row) => (
-        <span className={`text-xs ${row.damageReported ? 'text-rust' : 'text-muted-foreground'}`}>
+        <span className={`text-xs ${row.damageReported ? 'text-crimson' : 'text-muted-foreground'}`}>
           {row.damageReported ? 'Yes' : 'No'}
         </span>
       ),
@@ -347,7 +347,7 @@ export default function RepairsPage() {
           <Button
             id={`advance-repair-${row.id}`}
             size="sm"
-            variant="teal"
+            variant="emerald"
             onClick={(e) => {
               e.stopPropagation();
               setSelected(row.raw);
@@ -359,7 +359,7 @@ export default function RepairsPage() {
             Advance
           </Button>
         ) : (
-          <span className="text-[10px] font-mono text-teal flex items-center gap-1 justify-end">
+          <span className="text-[10px] font-mono text-emerald flex items-center gap-1 justify-end">
             <CheckCircle2 className="w-3.5 h-3.5" /> Done
           </span>
         )
@@ -387,7 +387,7 @@ export default function RepairsPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-            <Wrench className="w-6 h-6 text-amber" />
+            <Wrench className="w-6 h-6 text-violet" />
             Repair Tracking
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -427,7 +427,7 @@ export default function RepairsPage() {
       </div>
 
       {error && (
-        <div className="surface p-4 text-sm text-rust border-rust/20 bg-rust/5 flex items-center gap-2">
+        <div className="surface p-4 text-sm text-crimson border-crimson/20 bg-crimson/5 flex items-center gap-2">
           <AlertTriangle className="w-4 h-4 shrink-0" />
           {error}
         </div>

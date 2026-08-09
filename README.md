@@ -16,7 +16,7 @@
 
 The Rental Management System is a full-stack web application that digitises the complete lifecycle of a product rental business — from customer self-service checkout and admin quotation workflows to pickup confirmation, two-step return inspection, and atomic deposit settlement with late-fee calculation. It is designed for rental businesses that need a single, authoritative platform to manage inventory, pricing, customer accounts, and financial records without relying on spreadsheets or disconnected tools.
 
-Built for the **Odoo × Adamas University Hackathon 2026 — Grand Finale**.
+Built for high-precision commercial equipment rental operations.
 
 ---
 
@@ -304,15 +304,15 @@ rental_management_system/
 
 ## Known Limitations / Next Steps
 
-These are intentional scope decisions made for a 24-hour hackathon build, not unintentional omissions.
+These are intentional architecture scope decisions, not unintentional omissions.
 
 | Limitation | Engineering Context |
 |---|---|
 | **No live payment gateway** | `Payment` records are fully modelled (type, amount, status, transactionRef) and can be marked PAID/FAILED. Integration with Razorpay or Stripe is a drop-in addition to the existing `mockGateway()` call in `orders.service.ts`. |
 | **No PDF invoice export** | Invoice data is completely modelled and generated at order creation (amounts, tax, status, invoice number). A PDF export layer (e.g., `pdfkit` or `puppeteer`) would consume the existing data without schema changes. |
 | **Single-location stock** | Stock is tracked per `ProductVariant` globally. Multi-branch support would require a `Location` model and a `VariantLocationStock` join — the Prisma schema is structured to accommodate this extension. |
-| **Two roles only (Admin + Portal User)** | Matches the problem statement's scope. A Vendor/Staff role is an additive change to `role.middleware.ts` and `UserRole` enum. |
-| **No IoT tracking** | Treated as an explicit stretch goal from the problem statement; not part of the core 24-hour build. |
+| **Two roles only (Admin + Portal User)** | Matches the core problem domain's scope. A Vendor/Staff role is an additive change to `role.middleware.ts` and `UserRole` enum. |
+| **No IoT tracking** | Treated as an explicit stretch goal; not part of the core build. |
 
 ---
 
@@ -324,4 +324,4 @@ MIT © 2026 — see [`LICENSE`](./LICENSE)
 
 ## Acknowledgements
 
-Built for the **Odoo × Adamas University Hackathon 2026 — Grand Finale**.
+Built for precision commercial equipment rental operations.

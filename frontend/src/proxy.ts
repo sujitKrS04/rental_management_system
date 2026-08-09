@@ -8,7 +8,7 @@ const PROTECTED_ADMIN_ROUTES = ['/dashboard', '/properties', '/tenants', '/lease
 const PROTECTED_PORTAL_ROUTES = ['/my-dashboard', '/my-payments'];
 const AUTH_ROUTES = ['/login', '/register'];
 
-export function middleware(request: NextRequest) {
+export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const hasRefreshCookie = request.cookies.has(REFRESH_COOKIE);
 

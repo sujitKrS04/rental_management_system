@@ -21,47 +21,26 @@ const config: Config = {
     },
     extend: {
       colors: {
-        // ── Design tokens — verbatim from spec, do not modify ──
-        ink: "#14171C",
-        paper: "#EDEDE7",
-        amber: "#E8A23D",
-        teal: "#1F6F63",
-        rust: "#C1443B",
+        // ── Violet Ledger — design tokens ──
+        ink: "#16151C",
+        paper: "#EFEDF2",
+        violet: "#6B4E8E",
+        emerald: "#2E7D6B",
+        crimson: "#B4374F",
         "text-muted": "#6B7280",
-        // Semantic aliases wired to CSS vars (for shadcn compatibility)
+        // Semantic aliases (unchanged structure, wired to CSS vars)
         background: "var(--background)",
         foreground: "var(--foreground)",
         border: "var(--border)",
         input: "var(--input)",
         ring: "var(--ring)",
-        primary: {
-          DEFAULT: "var(--primary)",
-          foreground: "var(--primary-foreground)",
-        },
-        secondary: {
-          DEFAULT: "var(--secondary)",
-          foreground: "var(--secondary-foreground)",
-        },
-        destructive: {
-          DEFAULT: "var(--destructive)",
-          foreground: "var(--destructive-foreground)",
-        },
-        muted: {
-          DEFAULT: "var(--muted)",
-          foreground: "var(--muted-foreground)",
-        },
-        accent: {
-          DEFAULT: "var(--accent)",
-          foreground: "var(--accent-foreground)",
-        },
-        popover: {
-          DEFAULT: "var(--popover)",
-          foreground: "var(--popover-foreground)",
-        },
-        card: {
-          DEFAULT: "var(--card)",
-          foreground: "var(--card-foreground)",
-        },
+        primary: { DEFAULT: "var(--primary)", foreground: "var(--primary-foreground)" },
+        secondary: { DEFAULT: "var(--secondary)", foreground: "var(--secondary-foreground)" },
+        destructive: { DEFAULT: "var(--destructive)", foreground: "var(--destructive-foreground)" },
+        muted: { DEFAULT: "var(--muted)", foreground: "var(--muted-foreground)" },
+        accent: { DEFAULT: "var(--accent)", foreground: "var(--accent-foreground)" },
+        popover: { DEFAULT: "var(--popover)", foreground: "var(--popover-foreground)" },
+        card: { DEFAULT: "var(--card)", foreground: "var(--card-foreground)" },
       },
       fontFamily: {
         // ── Typography tokens — verbatim from spec ──

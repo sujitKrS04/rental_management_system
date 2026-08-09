@@ -59,7 +59,7 @@ function NotificationPanel({
           <button
             id="mark-all-read-btn"
             onClick={onMarkAllRead}
-            className="flex items-center gap-1 text-[10px] text-teal hover:text-teal/80 transition-colors font-medium"
+            className="flex items-center gap-1 text-[10px] text-emerald hover:text-emerald/80 transition-colors font-medium"
           >
             <CheckCheck className="w-3 h-3" />
             Mark all read
@@ -79,12 +79,12 @@ function NotificationPanel({
             <div
               key={n.id}
               className={`px-4 py-3 text-xs transition-colors ${
-                n.isRead ? 'bg-transparent' : 'bg-teal/[0.04]'
+                n.isRead ? 'bg-transparent' : 'bg-emerald/[0.04]'
               }`}
             >
               <div className="flex items-start gap-2">
                 {!n.isRead && (
-                  <span className="w-1.5 h-1.5 bg-teal rounded-full shrink-0 mt-1" />
+                  <span className="w-1.5 h-1.5 bg-emerald rounded-full shrink-0 mt-1" />
                 )}
                 <p className={`leading-relaxed flex-1 ${n.isRead ? 'text-muted-foreground pl-3.5' : 'text-foreground'}`}>
                   {n.message}
@@ -173,7 +173,7 @@ function NotificationBell() {
       >
         <Bell className="w-4 h-4" strokeWidth={1.75} />
         {unread > 0 && (
-          <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] bg-rust text-paper text-[8px] font-bold rounded-full flex items-center justify-center px-0.5 tabular-nums">
+          <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] bg-crimson text-paper text-[8px] font-bold rounded-full flex items-center justify-center px-0.5 tabular-nums">
             {unread > 9 ? '9+' : unread}
           </span>
         )}
@@ -206,7 +206,7 @@ export function PortalNav() {
       <div className="flex items-center gap-4">
         <div className="flex items-center gap-2">
           <div className="flex items-center">
-            <div className="w-5 h-7 bg-amber flex items-center justify-center">
+            <div className="w-5 h-7 bg-violet flex items-center justify-center">
               <span
                 className="font-display font-black text-ink text-[7px] tracking-wider"
                 style={{ writingMode: 'vertical-lr', transform: 'rotate(180deg)' }}
@@ -231,7 +231,7 @@ export function PortalNav() {
                 key={href}
                 href={href}
                 className={`flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium transition-colors
-                  ${active ? 'bg-amber text-ink' : 'text-paper/60 hover:text-paper hover:bg-paper/5'}`}
+                  ${active ? 'bg-violet text-ink' : 'text-paper/60 hover:text-paper hover:bg-paper/5'}`}
               >
                 <Icon className="w-3.5 h-3.5" strokeWidth={active ? 2.5 : 1.75} />
                 {label}
@@ -246,7 +246,7 @@ export function PortalNav() {
         <NotificationBell />
         <CartIcon />
         <div className="flex items-center gap-2">
-          <div className="w-6 h-6 bg-teal flex items-center justify-center text-paper text-[10px] font-bold">
+          <div className="w-6 h-6 bg-emerald flex items-center justify-center text-paper text-[10px] font-bold">
             {user?.firstName?.[0]}{user?.lastName?.[0]}
           </div>
           <span className="text-xs text-paper/60 hidden sm:block">{user?.firstName}</span>

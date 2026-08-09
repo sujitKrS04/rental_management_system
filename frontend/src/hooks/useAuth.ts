@@ -62,6 +62,8 @@ export function useAuth() {
   const logout = useCallback(async () => {
     try {
       await authApi.logout();
+    } catch {
+      // Ignore server errors on logout — local session is cleared regardless
     } finally {
       setAccessToken(null);
       clearAuth();

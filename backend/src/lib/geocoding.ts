@@ -14,7 +14,7 @@
 
 import { env } from '../config/env';
 
-const NOMINATIM_UA = 'RentalManagementSystem/1.0 (hackathon demo)';
+const NOMINATIM_UA = 'RentalManagementSystem/1.0';
 const NOMINATIM_URL = 'https://nominatim.openstreetmap.org/search';
 
 // ── Rate limiter — 1 req/s per Nominatim policy ───────────────────────────────

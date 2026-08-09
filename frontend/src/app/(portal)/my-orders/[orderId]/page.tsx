@@ -150,7 +150,7 @@ export default function OrderDetailPage() {
         {order.invoice && (
           <div className="surface p-4 flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
-              <Receipt className="w-4 h-4 text-teal shrink-0" />
+              <Receipt className="w-4 h-4 text-emerald shrink-0" />
               <div>
                 <p className="text-sm font-medium">Invoice {order.invoice.invoiceNo}</p>
                 <p className="text-[11px] text-muted-foreground font-mono">
@@ -176,7 +176,7 @@ export default function OrderDetailPage() {
           <div className="lg:col-span-2 space-y-4">
             <div className="surface p-5">
               <h2 className="font-display font-semibold mb-4 flex items-center gap-2">
-                <Package className="w-4 h-4 text-teal" />
+                <Package className="w-4 h-4 text-emerald" />
                 Rental Items
               </h2>
               <div className="divide-y divide-border">
@@ -218,9 +218,9 @@ export default function OrderDetailPage() {
             <div className="surface p-5">
               <h2 className="font-display font-semibold mb-3 flex items-center gap-2">
                 {order.deliveryMethod === 'SHIPPING' ? (
-                  <Truck className="w-4 h-4 text-teal" />
+                  <Truck className="w-4 h-4 text-emerald" />
                 ) : (
-                  <Store className="w-4 h-4 text-teal" />
+                  <Store className="w-4 h-4 text-emerald" />
                 )}
                 Delivery
               </h2>
@@ -242,7 +242,7 @@ export default function OrderDetailPage() {
             {order.invoice && (
               <div className="surface p-5">
                 <h2 className="font-display font-semibold mb-3 flex items-center gap-2">
-                  <Receipt className="w-4 h-4 text-teal" />
+                  <Receipt className="w-4 h-4 text-emerald" />
                   Invoice Totals
                 </h2>
                 <div className="space-y-1.5 text-sm">
@@ -266,7 +266,7 @@ export default function OrderDetailPage() {
             {order.securityDeposit && (
               <div className="surface p-5">
                 <h2 className="font-display font-semibold mb-3 flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-teal" />
+                  <Shield className="w-4 h-4 text-emerald" />
                   Security Deposit
                 </h2>
                 <div className="flex justify-between text-sm mb-1">

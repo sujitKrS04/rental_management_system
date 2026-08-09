@@ -6,7 +6,7 @@
  * Composed component providing a labelled, accessible form field wrapper with:
  *  - Label (using @radix-ui/react-label)
  *  - Input / children
- *  - Error message (below input, rust/destructive colour)
+ *  - Error message (below input, crimson/destructive colour)
  *  - Helper text (below input, muted colour)
  *  - Required indicator
  *
@@ -56,7 +56,7 @@ export function FormField({
       >
         {label}
         {required && (
-          <span className="ml-0.5 text-rust" aria-hidden="true">
+          <span className="ml-0.5 text-crimson" aria-hidden="true">
             *
           </span>
         )}

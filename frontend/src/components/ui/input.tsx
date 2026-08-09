@@ -4,7 +4,7 @@ import { cn } from "@/lib/utils";
 /**
  * Input — re-themed to RMS design tokens.
  * Border: 1px border token, radius 4px.
- * Focus: teal ring (--ring).
+ * Focus: emerald ring (--ring).
  * Font: Inter (body/UI) — switch to IBM Plex Mono via className for amount inputs.
  */
 const Input = React.forwardRef<

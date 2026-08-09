@@ -137,8 +137,8 @@ export default function CheckoutPage() {
   if (success) {
     return (
       <div className="flex flex-col items-center justify-center py-16 text-center space-y-5">
-        <div className="w-16 h-16 bg-teal/10 flex items-center justify-center">
-          <CheckCircle2 className="w-8 h-8 text-teal" />
+        <div className="w-16 h-16 bg-emerald/10 flex items-center justify-center">
+          <CheckCircle2 className="w-8 h-8 text-emerald" />
         </div>
         <div>
           <h1 className="font-display text-2xl font-bold">Order Confirmed!</h1>
@@ -173,7 +173,7 @@ export default function CheckoutPage() {
   return (
     <div className="space-y-6">
       <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-        <Lock className="w-6 h-6 text-teal" />
+        <Lock className="w-6 h-6 text-emerald" />
         Checkout
       </h1>
 
@@ -209,11 +209,11 @@ export default function CheckoutPage() {
                   onClick={() => setDeliveryMethod(value)}
                   className={`flex flex-col items-center gap-2 p-4 border-2 transition-all text-sm
                     ${deliveryMethod === value
-                      ? 'border-teal bg-teal/5 text-foreground'
+                      ? 'border-emerald bg-emerald/5 text-foreground'
                       : 'border-border hover:border-ink/30 text-muted-foreground'
                     }`}
                 >
-                  <Icon className={`w-6 h-6 ${deliveryMethod === value ? 'text-teal' : ''}`} strokeWidth={1.5} />
+                  <Icon className={`w-6 h-6 ${deliveryMethod === value ? 'text-emerald' : ''}`} strokeWidth={1.5} />
                   <span className="font-semibold">{label}</span>
                   <span className="text-xs opacity-70">{desc}</span>
                 </button>
@@ -313,7 +313,7 @@ export default function CheckoutPage() {
             </div>
 
             {error && (
-              <div className="flex items-start gap-2 bg-rust/5 border border-rust/20 p-3 text-xs text-rust">
+              <div className="flex items-start gap-2 bg-crimson/5 border border-crimson/20 p-3 text-xs text-crimson">
                 <AlertCircle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
                 {error}
               </div>

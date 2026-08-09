@@ -29,12 +29,12 @@ export function AdminHeader({ title: _title }: AdminHeaderProps) {
         {/* Notifications */}
         <button className="relative p-2 text-text-muted hover:text-ink transition-colors">
           <Bell className="w-4 h-4" strokeWidth={1.75} />
-          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-rust rounded-full" />
+          <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 bg-crimson rounded-full" />
         </button>
 
         {/* Avatar */}
         <div className="flex items-center gap-2 pl-1">
-          <div className="w-7 h-7 bg-teal flex items-center justify-center text-paper text-xs font-bold">
+          <div className="w-7 h-7 bg-emerald flex items-center justify-center text-paper text-xs font-bold">
             {user?.firstName?.[0]}{user?.lastName?.[0]}
           </div>
           <div className="hidden sm:block">

@@ -37,10 +37,10 @@ function fmtCurrency(v: number) {
 
 // ── Stat Card ─────────────────────────────────────────────────────────────────
 
-function StatCard({ icon: Icon, label, value, accent = 'teal' }: {
-  icon: React.ElementType; label: string; value: string; accent?: 'teal' | 'amber' | 'rust';
+function StatCard({ icon: Icon, label, value, accent = 'emerald' }: {
+  icon: React.ElementType; label: string; value: string; accent?: 'emerald' | 'violet' | 'crimson';
 }) {
-  const c = { teal: 'text-teal', amber: 'text-amber', rust: 'text-rust' }[accent];
+  const c = { emerald: 'text-emerald', violet: 'text-violet', crimson: 'text-crimson' }[accent];
   return (
     <div className="surface p-4 flex items-start gap-3">
       <div className={`w-9 h-9 bg-ink/5 flex items-center justify-center shrink-0 ${c}`}>
@@ -62,9 +62,9 @@ function DepositTimeline({ order }: { order: ReturnableOrder }) {
   const history = deposit.history;
 
   const actionColor: Record<string, string> = {
-    HELD:     'bg-amber/20 text-amber',
-    DEDUCTED: 'bg-rust/20 text-rust',
-    REFUNDED: 'bg-teal/20 text-teal',
+    HELD:     'bg-violet/20 text-violet',
+    DEDUCTED: 'bg-crimson/20 text-crimson',
+    REFUNDED: 'bg-emerald/20 text-emerald',
   };
 
   return (
@@ -152,7 +152,7 @@ function InspectionForm({ order, onSubmit, submitting, error }: InspectionFormPr
 
       {/* Late indicator */}
       {isLatePreview && (
-        <div className="flex items-center gap-2 bg-amber/10 border border-amber/30 px-3 py-2 text-xs text-amber">
+        <div className="flex items-center gap-2 bg-violet/10 border border-violet/30 px-3 py-2 text-xs text-violet">
           <Clock className="w-3.5 h-3.5 shrink-0" />
           <span>Return is <strong>LATE</strong> — late fees will be computed during settlement.</span>
         </div>
@@ -186,11 +186,11 @@ function InspectionForm({ order, onSubmit, submitting, error }: InspectionFormPr
             type="checkbox"
             checked={damageReported}
             onChange={(e) => setDamageReported(e.target.checked)}
-            className="w-3.5 h-3.5 accent-rust"
+            className="w-3.5 h-3.5 accent-crimson"
           />
           <span className="text-xs font-medium text-foreground">Damage reported</span>
           {damageReported && (
-            <AlertTriangle className="w-3.5 h-3.5 text-rust" />
+            <AlertTriangle className="w-3.5 h-3.5 text-crimson" />
           )}
         </label>
         {damageReported && (
@@ -198,7 +198,7 @@ function InspectionForm({ order, onSubmit, submitting, error }: InspectionFormPr
             <textarea
               id="return-damage-desc"
               rows={2}
-              className="w-full border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none border-rust/40"
+              className="w-full border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-ring resize-none border-crimson/40"
               placeholder="Describe the damage in detail"
               value={damageDescription}
               onChange={(e) => setDamageDescription(e.target.value)}
@@ -230,7 +230,7 @@ function InspectionForm({ order, onSubmit, submitting, error }: InspectionFormPr
         </select>
       </FormField>
 
-      {error && <p className="text-xs text-rust bg-rust/5 border border-rust/20 px-3 py-2">{error}</p>}
+      {error && <p className="text-xs text-crimson bg-crimson/5 border border-crimson/20 px-3 py-2">{error}</p>}
 
       <Button id="inspection-submit" className="w-full" disabled={submitting} onClick={handleSubmit}>
         {submitting
@@ -293,8 +293,8 @@ function SettleModal({ order, lateFeeRules, onSettle, submitting, error }: Settl
       {/* Status banner */}
       <div className={`px-3.5 py-3 text-xs border flex items-start gap-2 ${
         productReturn.isLate
-          ? 'bg-amber/10 border-amber/30 text-amber'
-          : 'bg-teal/10 border-teal/30 text-teal'
+          ? 'bg-violet/10 border-violet/30 text-violet'
+          : 'bg-emerald/10 border-emerald/30 text-emerald'
       }`}>
         {productReturn.isLate ? (
           <><Clock className="w-4 h-4 shrink-0 mt-0.5" /><span>This return is <strong>LATE</strong>. Late fees will be deducted from the security deposit before refund.</span></>
@@ -313,7 +313,7 @@ function SettleModal({ order, lateFeeRules, onSettle, submitting, error }: Settl
           <p className="text-muted-foreground text-[10px] uppercase tracking-widest mb-1">
             {productReturn.isLate ? 'Estimated Refund' : 'Full Refund'}
           </p>
-          <p className={`font-display font-bold text-base tabular-nums ${productReturn.isLate ? 'text-amber' : 'text-teal'}`}>
+          <p className={`font-display font-bold text-base tabular-nums ${productReturn.isLate ? 'text-violet' : 'text-emerald'}`}>
             {fmtCurrency(lateFeePrev ? lateFeePrev.refunded : heldAmount)}
           </p>
         </div>
@@ -358,18 +358,18 @@ function SettleModal({ order, lateFeeRules, onSettle, submitting, error }: Settl
               <span className="font-mono">{fmtCurrency(lateFeePrev.calculatedAmount)}</span>
             </div>
             {lateFeePrev.rule.maxLateFee && lateFeePrev.calculatedAmount > Number(lateFeePrev.rule.maxLateFee) && (
-              <div className="flex justify-between text-amber">
+              <div className="flex justify-between text-violet">
                 <span>Capped at max:</span>
                 <span className="font-mono font-semibold">{fmtCurrency(lateFeePrev.cappedAmount)}</span>
               </div>
             )}
             <div className="border-t border-dashed border-border pt-2 mt-1 flex justify-between font-medium">
-              <span className="text-rust">Fee Deducted:</span>
-              <span className="font-mono text-rust">−{fmtCurrency(lateFeePrev.deducted)}</span>
+              <span className="text-crimson">Fee Deducted:</span>
+              <span className="font-mono text-crimson">−{fmtCurrency(lateFeePrev.deducted)}</span>
             </div>
             <div className="flex justify-between font-bold">
-              <span className="text-teal">Refunded to Customer:</span>
-              <span className="font-mono text-teal">{fmtCurrency(lateFeePrev.refunded)}</span>
+              <span className="text-emerald">Refunded to Customer:</span>
+              <span className="font-mono text-emerald">{fmtCurrency(lateFeePrev.refunded)}</span>
             </div>
           </div>
           <p className="text-[10px] text-muted-foreground pt-1">
@@ -381,7 +381,7 @@ function SettleModal({ order, lateFeeRules, onSettle, submitting, error }: Settl
       {/* Deposit History */}
       <DepositTimeline order={order} />
 
-      {error && <p className="text-xs text-rust bg-rust/5 border border-rust/20 px-3 py-2">{error}</p>}
+      {error && <p className="text-xs text-crimson bg-crimson/5 border border-crimson/20 px-3 py-2">{error}</p>}
 
       <Button
         id="settle-deposit-submit"
@@ -580,7 +580,7 @@ export default function ReturnsPage() {
       header: 'Late Fee',
       className: 'text-right font-mono',
       cell: (row) => row.lateFeeCharged > 0
-        ? <span className="text-rust font-semibold">{fmtCurrency(row.lateFeeCharged)}</span>
+        ? <span className="text-crimson font-semibold">{fmtCurrency(row.lateFeeCharged)}</span>
         : <span className="text-muted-foreground text-xs">—</span>,
     },
     {
@@ -594,7 +594,7 @@ export default function ReturnsPage() {
 
         if (depositSettled) {
           return (
-            <span className="text-[10px] font-mono text-teal font-medium flex items-center justify-end gap-1">
+            <span className="text-[10px] font-mono text-emerald font-medium flex items-center justify-end gap-1">
               <CheckCircle2 className="w-3.5 h-3.5" />
               Settled
             </span>
@@ -663,7 +663,7 @@ export default function ReturnsPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-            <RotateCcw className="w-6 h-6 text-teal" />
+            <RotateCcw className="w-6 h-6 text-emerald" />
             Returns & Deposit Settlement
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -678,9 +678,9 @@ export default function ReturnsPage() {
 
       {/* Stats */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        <StatCard icon={ClipboardCheck} label="Pending Inspection" value={String(pendingInspection)} accent="amber" />
-        <StatCard icon={DollarSign} label="Awaiting Settlement" value={String(awaitingSettle)} accent="amber" />
-        <StatCard icon={CheckCircle2} label="Fully Settled" value={String(settled)} accent="teal" />
+        <StatCard icon={ClipboardCheck} label="Pending Inspection" value={String(pendingInspection)} accent="violet" />
+        <StatCard icon={DollarSign} label="Awaiting Settlement" value={String(awaitingSettle)} accent="violet" />
+        <StatCard icon={CheckCircle2} label="Fully Settled" value={String(settled)} accent="emerald" />
       </div>
 
       {/* Two-step flow explainer */}
@@ -726,7 +726,7 @@ export default function ReturnsPage() {
       </div>
 
       {error && (
-        <div className="surface p-4 text-sm text-rust border-rust/20 bg-rust/5">{error}</div>
+        <div className="surface p-4 text-sm text-crimson border-crimson/20 bg-crimson/5">{error}</div>
       )}
 
       {/* Scanner */}
@@ -743,7 +743,7 @@ export default function ReturnsPage() {
       ) : (
         <div className="surface p-4 max-w-md space-y-3">
           <BarcodeScanner onScan={handleScan} onClose={() => setShowScanner(false)} />
-          {scanError && <p className="text-xs text-rust bg-rust/5 border border-rust/20 px-3 py-2">{scanError}</p>}
+          {scanError && <p className="text-xs text-crimson bg-crimson/5 border border-crimson/20 px-3 py-2">{scanError}</p>}
         </div>
       )}
 

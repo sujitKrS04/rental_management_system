@@ -59,7 +59,7 @@ function buildColumns(
       cell: (row) => (
         <div className="flex items-center gap-2">
           {row.isDefault && (
-            <Star className="w-3 h-3 text-amber fill-amber shrink-0" />
+            <Star className="w-3 h-3 text-violet fill-violet shrink-0" />
           )}
           <span className="font-medium">{row.name}</span>
         </div>
@@ -118,7 +118,7 @@ function buildColumns(
             id={`delete-pricelist-${row.id}`}
             size="icon-sm"
             variant="ghost"
-            className="text-rust hover:text-rust hover:bg-rust/10"
+            className="text-crimson hover:text-crimson hover:bg-crimson/10"
             title="Delete pricelist"
             onClick={(e) => {
               e.stopPropagation();
@@ -180,7 +180,7 @@ function buildItemColumns(
           id={`delete-item-${row.id}`}
           size="icon-sm"
           variant="ghost"
-          className="text-rust hover:text-rust hover:bg-rust/10"
+          className="text-crimson hover:text-crimson hover:bg-crimson/10"
           onClick={(e) => { e.stopPropagation(); onDelete(row); }}
         >
           <Trash2 />
@@ -325,7 +325,7 @@ export default function PricelistsPage() {
     <div className="space-y-6">
       <div>
         <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-          <Tag className="w-6 h-6 text-teal" />
+          <Tag className="w-6 h-6 text-emerald" />
           Pricelists
         </h1>
         <p className="text-sm text-muted-foreground mt-0.5">
@@ -398,7 +398,7 @@ export default function PricelistsPage() {
               type="checkbox"
               ref={isDefaultRef}
               defaultChecked={editTarget?.isDefault ?? false}
-              className="accent-teal w-4 h-4"
+              className="accent-emerald w-4 h-4"
             />
             <label htmlFor="pl-default" className="text-sm font-medium cursor-pointer">
               Set as default pricelist

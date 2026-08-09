@@ -22,7 +22,7 @@ function Avatar({ profile, size = 'lg' }: { profile: UserProfile; size?: 'lg' | 
     );
   }
   return (
-    <div className={`${dim} bg-teal/10 text-teal font-display font-bold flex items-center justify-center rounded-full border-2 border-border`}>
+    <div className={`${dim} bg-emerald/10 text-emerald font-display font-bold flex items-center justify-center rounded-full border-2 border-border`}>
       {profile.firstName[0]}{profile.lastName[0]}
     </div>
   );
@@ -49,7 +49,7 @@ function Section({ title, icon: Icon, children }: {
 function Toast({ msg, type }: { msg: string; type: 'success' | 'error' }) {
   return (
     <div className={`flex items-center gap-2 text-xs px-3 py-2 border
-      ${type === 'success' ? 'bg-teal/10 text-teal border-teal/30' : 'bg-rust/10 text-rust border-rust/30'}`}>
+      ${type === 'success' ? 'bg-emerald/10 text-emerald border-emerald/30' : 'bg-crimson/10 text-crimson border-crimson/30'}`}>
       {type === 'success' ? <CheckCircle2 className="w-3.5 h-3.5 shrink-0" /> : <AlertTriangle className="w-3.5 h-3.5 shrink-0" />}
       {msg}
     </div>
@@ -162,7 +162,7 @@ export default function MyProfilePage() {
     <div className="space-y-6 max-w-2xl">
       <div>
         <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-          <User className="w-6 h-6 text-teal" />
+          <User className="w-6 h-6 text-emerald" />
           My Profile
         </h1>
         <p className="text-sm text-muted-foreground mt-0.5">

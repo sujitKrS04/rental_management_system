@@ -1,12 +1,12 @@
 'use client';
 
 import { useMemo } from 'react';
-import { ShoppingCart, RefreshCw, UserCheck } from 'lucide-react';
+import { ShoppingCart, RefreshCw } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { DataTable, type ColumnDef } from '@/components/domain/DataTable';
 import { useApi } from '@/hooks/useApi';
-import { ordersApi } from '@/lib/adminApi';
+import { ordersApi, type AdminOrder } from '@/lib/adminApi';
 
 function fmtDate(iso: string | null) {
   if (!iso) return '—';
@@ -30,7 +30,7 @@ export default function AdminOrdersPage() {
     () => ordersApi.list().then((r) => r.data)
   );
 
-  const columns: ColumnDef<any>[] = useMemo(
+  const columns: ColumnDef<AdminOrder>[] = useMemo(
     () => [
       {
         id: 'orderNo',
@@ -104,7 +104,7 @@ export default function AdminOrdersPage() {
       <div className="flex items-center justify-between gap-4">
         <div>
           <h1 className="font-display text-2xl font-semibold tracking-tight flex items-center gap-2">
-            <ShoppingCart className="w-6 h-6 text-teal" />
+            <ShoppingCart className="w-6 h-6 text-emerald" />
             Orders
           </h1>
           <p className="text-sm text-muted-foreground mt-0.5">
@@ -120,7 +120,7 @@ export default function AdminOrdersPage() {
       </div>
 
       {error && (
-        <div className="surface p-4 text-sm text-rust border-rust/20 bg-rust/5">{error}</div>
+        <div className="surface p-4 text-sm text-crimson border-crimson/20 bg-crimson/5">{error}</div>
       )}
 
       <DataTable

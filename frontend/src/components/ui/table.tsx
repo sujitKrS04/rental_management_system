@@ -78,7 +78,7 @@ const TableRow = React.forwardRef<
       "border-b border-border",
       "transition-colors duration-100",
       "hover:bg-secondary/60",
-      "data-[selected=true]:bg-amber/10",
+      "data-[selected=true]:bg-violet/10",
       className,
     )}
     {...props}

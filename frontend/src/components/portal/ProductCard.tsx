@@ -28,8 +28,8 @@ export function ProductCard({ product, onView }: ProductCardProps) {
       id={`product-card-${product.id}`}
       className="group flex flex-col border border-border bg-card overflow-hidden card-interactive hover:border-ink/40 transition-all duration-200"
     >
-      {/* Top colour band (amber = available, muted = out of stock) */}
-      <div className={`h-1.5 w-full ${inStock ? 'bg-amber' : 'bg-border'}`} />
+      {/* Top colour band (violet = available, muted = out of stock) */}
+      <div className={`h-1.5 w-full ${inStock ? 'bg-violet' : 'bg-border'}`} />
 
       {/* Body */}
       <div className="flex flex-col flex-1 p-5">
@@ -64,7 +64,7 @@ export function ProductCard({ product, onView }: ProductCardProps) {
         <div className="mt-auto pt-3 border-t border-border">
           {lowestPriceItem ? (
             <div className="flex items-baseline gap-1.5">
-              <Tag className="w-3 h-3 text-teal shrink-0" />
+              <Tag className="w-3 h-3 text-emerald shrink-0" />
               <span className="text-xs text-muted-foreground">from</span>
               <span className="font-display font-bold text-sm tabular-nums">
                 {fmtCurrency(lowestPriceItem.pricePerUnit)}

@@ -608,12 +608,40 @@ export const returnsApi = {
     apiRequest<{ data: SettleDepositResult }>(`/returns/${returnId}/settle`, { method: 'POST', body }),
 };
 
-// ── Orders API ─────────────────────────────────────────────────────────────────
+export interface AdminOrderCustomer {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+}
+
+export interface AdminOrderLine {
+  id: string;
+  quantity: number;
+  unitPrice: number;
+  lineTotal: number;
+  variant: {
+    sku: string;
+    product: { id: string; name: string };
+  };
+}
+
+export interface AdminOrder {
+  id: string;
+  orderNo: string;
+  status: string;
+  deliveryMethod: string;
+  subtotal: number;
+  taxAmount: number;
+  totalAmount: number;
+  createdAt: string;
+  customer?: AdminOrderCustomer;
+  lines?: AdminOrderLine[];
+}
 
 export const ordersApi = {
   list: () =>
-    apiRequest<{ data: any[] }>('/orders'),
-  // Add other order admin endpoints here if needed later
+    apiRequest<{ data: AdminOrder[] }>('/orders'),
 };
 
 // ── Repairs API ────────────────────────────────────────────────────────────────
