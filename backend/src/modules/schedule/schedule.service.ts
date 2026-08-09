@@ -62,8 +62,7 @@ export async function getScheduleForMonth(month: string): Promise<ScheduleResult
   });
 
   // Returns
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const returns = await (prisma as any).productReturn.findMany({
+  const returns = await prisma.return.findMany({
     where: {
       scheduledDate: { gte: start, lt: end },
     },
